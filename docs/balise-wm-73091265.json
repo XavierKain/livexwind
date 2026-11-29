@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T15:08:47Z",
+ "generatedAt": "2026-11-29T15:33:58Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-11-29T15:07:00Z",
-  "dir": 273,
+  "t": "2026-11-29T15:31:00Z",
+  "dir": 270,
   "dirLabel": "O",
-  "avg": 18.5,
-  "gust": 20.4,
+  "avg": 16.7,
+  "gust": 18.5,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,22 +23,6 @@
  "period": 360,
  "silence": 780,
  "history": [
-  {
-   "t": "2026-11-27T15:15:00Z",
-   "dir": 161,
-   "avg": 9.3,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-11-27T15:30:00Z",
-   "dir": 152,
-   "avg": 9.3,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-11-27T15:49:00Z",
    "dir": 154,
@@ -1160,34 +1144,10 @@
    "temp": null
   },
   {
-   "t": "2026-11-29T03:09:00Z",
-   "dir": 313,
-   "avg": 20.4,
-   "gust": 22.2,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-11-29T03:15:00Z",
    "dir": 310,
    "avg": 20.4,
    "gust": 22.2,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-11-29T03:23:00Z",
-   "dir": 313,
-   "avg": 20.4,
-   "gust": 22.2,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-11-29T03:29:00Z",
-   "dir": 312,
-   "avg": 16.7,
-   "gust": 18.5,
    "min": null,
    "temp": null
   },
@@ -2084,6 +2044,38 @@
    "dir": 273,
    "avg": 18.5,
    "gust": 20.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-11-29T15:13:00Z",
+   "dir": 272,
+   "avg": 16.7,
+   "gust": 18.5,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-11-29T15:19:00Z",
+   "dir": 269,
+   "avg": 16.7,
+   "gust": 18.5,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-11-29T15:25:00Z",
+   "dir": 269,
+   "avg": 14.8,
+   "gust": 16.7,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-11-29T15:31:00Z",
+   "dir": 270,
+   "avg": 16.7,
+   "gust": 18.5,
    "min": null,
    "temp": null
   }

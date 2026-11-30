@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T13:03:33Z",
+ "generatedAt": "2026-11-30T13:23:54Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -21,17 +21,9 @@
   "lum": null,
   "stale": false
  },
- "period": 900,
- "silence": 1410,
+ "period": 600,
+ "silence": 1260,
  "history": [
-  {
-   "t": "2026-11-28T13:15:00Z",
-   "dir": 99,
-   "avg": 23.7,
-   "gust": 38.5,
-   "min": 20.4,
-   "temp": null
-  },
   {
    "t": "2026-11-28T13:30:00Z",
    "dir": 70,

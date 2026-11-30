@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-11-30T12:53:00Z",
-    "dir": 112,
-    "dirLabel": "ESE",
-    "avg": 10.0,
-    "gust": 16.0,
-    "gustDir": 112,
-    "gustDirLabel": "ESE",
-    "min": 5.0,
+    "t": "2026-11-30T13:13:00Z",
+    "dir": 90,
+    "dirLabel": "E",
+    "avg": 8.0,
+    "gust": 15.0,
+    "gustDir": 90,
+    "gustDirLabel": "E",
+    "min": 3.0,
     "temp": 8.0,
     "lum": 65.0,
     "stale": false
@@ -26,11 +26,11 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-11-30T12:59:00Z",
-    "dir": 212,
-    "dirLabel": "SSO",
-    "avg": 22.2,
-    "gust": 25.9,
+    "t": "2026-11-30T13:17:00Z",
+    "dir": 219,
+    "dirLabel": "SO",
+    "avg": 24.1,
+    "gust": 27.8,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-11-30T12:58:00Z",
-    "dir": 209,
+    "t": "2026-11-30T13:20:00Z",
+    "dir": 213,
     "dirLabel": "SSO",
-    "avg": 35.2,
-    "gust": 38.9,
+    "avg": 33.3,
+    "gust": 37.0,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -64,15 +64,15 @@
    "name": "Tarifa — Campo de Futbol",
    "provider": "wg",
    "current": {
-    "t": "2026-11-30T13:01:00Z",
-    "dir": 54,
+    "t": "2026-11-30T13:22:00Z",
+    "dir": 53,
     "dirLabel": "NE",
     "avg": 13.0,
-    "gust": 27.4,
+    "gust": 22.6,
     "gustDir": null,
-    "min": 11.1,
+    "min": 6.5,
     "temp": 17.6,
-    "pressure": 1028.3,
+    "pressure": 1028,
     "lum": null,
     "stale": false
    },
@@ -114,7 +114,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 900
+   "period": 600
   },
   {
    "key": "wg-12491",
@@ -142,14 +142,14 @@
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
    "current": {
-    "t": "2026-11-30T13:02:00Z",
+    "t": "2026-11-30T13:21:00Z",
     "dir": 193,
     "dirLabel": "SSO",
-    "avg": 6.8,
-    "gust": 14.0,
+    "avg": 11.5,
+    "gust": 22.6,
     "gustDir": null,
-    "min": 2.5,
-    "temp": 17.8,
+    "min": 5.8,
+    "temp": 18.3,
     "pressure": null,
     "lum": null,
     "stale": false
@@ -162,19 +162,19 @@
    "name": "Zahara de los Atunes — Zahara",
    "provider": "wg",
    "current": {
-    "t": "2026-11-30T13:00:00Z",
-    "dir": 39,
-    "dirLabel": "NE",
-    "avg": 6.5,
-    "gust": 13.0,
+    "t": "2026-11-30T13:20:00Z",
+    "dir": 306,
+    "dirLabel": "NO",
+    "avg": 3.1,
+    "gust": 11.1,
     "gustDir": null,
     "min": 0.0,
-    "temp": 20.1,
+    "temp": 20,
     "pressure": 1023,
     "lum": null,
     "stale": false
    },
-   "period": 120
+   "period": 240
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T14:22:24Z",
+ "generatedAt": "2026-11-30T14:44:25Z",
  "balise": {
   "id": 2667,
   "name": "Tarifa — Campo de Futbol",
@@ -9,30 +9,21 @@
   "url": "https://www.windguru.cz/station/2667"
  },
  "current": {
-  "t": "2026-11-30T14:21:00Z",
-  "dir": 63,
-  "dirLabel": "ENE",
-  "avg": 13.0,
-  "gust": 20.9,
+  "t": "2026-11-30T14:43:00Z",
+  "dir": 30,
+  "dirLabel": "NNE",
+  "avg": 14.4,
+  "gust": 25.9,
   "gustDir": null,
-  "min": 6.5,
+  "min": 8.0,
   "temp": 17.7,
-  "pressure": 1027.7,
+  "pressure": 1027.3,
   "lum": null,
   "stale": false
  },
  "period": 300,
  "silence": 690,
  "history": [
-  {
-   "t": "2026-11-28T14:30:00Z",
-   "dir": 81,
-   "avg": 23.0,
-   "gust": 30.4,
-   "min": 10.4,
-   "temp": 17.8,
-   "pressure": null
-  },
   {
    "t": "2026-11-28T14:47:00Z",
    "dir": 78,
@@ -1142,35 +1133,10 @@
    "temp": 12.2
   },
   {
-   "t": "2026-11-30T02:28:00Z",
-   "dir": 65,
-   "avg": 4.6,
-   "gust": 6.5,
-   "min": 4.6,
-   "temp": 11.9
-  },
-  {
    "t": "2026-11-30T02:30:00Z",
    "dir": 65,
    "avg": 4.6,
    "gust": 7.0,
-   "min": 3.3,
-   "temp": 11.9,
-   "pressure": null
-  },
-  {
-   "t": "2026-11-30T02:38:00Z",
-   "dir": 53,
-   "avg": 4.6,
-   "gust": 8.0,
-   "min": 3.1,
-   "temp": 11.9
-  },
-  {
-   "t": "2026-11-30T02:40:00Z",
-   "dir": 55,
-   "avg": 4.8,
-   "gust": 6.9,
    "min": 3.3,
    "temp": 11.9,
    "pressure": null
@@ -1840,6 +1806,38 @@
    "avg": 13.0,
    "gust": 20.9,
    "min": 6.5,
+   "temp": 17.7
+  },
+  {
+   "t": "2026-11-30T14:27:00Z",
+   "dir": 110,
+   "avg": 13.0,
+   "gust": 25.9,
+   "min": 11.1,
+   "temp": 17.7
+  },
+  {
+   "t": "2026-11-30T14:33:00Z",
+   "dir": 79,
+   "avg": 13.0,
+   "gust": 19.4,
+   "min": 6.5,
+   "temp": 17.8
+  },
+  {
+   "t": "2026-11-30T14:38:00Z",
+   "dir": 59,
+   "avg": 13.0,
+   "gust": 27.4,
+   "min": 6.5,
+   "temp": 17.8
+  },
+  {
+   "t": "2026-11-30T14:43:00Z",
+   "dir": 30,
+   "avg": 14.4,
+   "gust": 25.9,
+   "min": 8.0,
    "temp": 17.7
   }
  ]

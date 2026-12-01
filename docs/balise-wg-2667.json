@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T10:29:10Z",
+ "generatedAt": "2026-12-01T10:52:35Z",
  "balise": {
   "id": 2667,
   "name": "Tarifa — Campo de Futbol",
@@ -9,39 +9,21 @@
   "url": "https://www.windguru.cz/station/2667"
  },
  "current": {
-  "t": "2026-12-01T10:29:00Z",
-  "dir": 162,
-  "dirLabel": "SSE",
+  "t": "2026-12-01T10:52:00Z",
+  "dir": 96,
+  "dirLabel": "E",
   "avg": 20.9,
-  "gust": 25.9,
+  "gust": 24.1,
   "gustDir": null,
-  "min": 8.0,
-  "temp": 17.8,
-  "pressure": 1028.5,
+  "min": 4.6,
+  "temp": 18.1,
+  "pressure": 1028.4,
   "lum": null,
   "stale": false
  },
  "period": 300,
- "silence": 870,
+ "silence": 780,
  "history": [
-  {
-   "t": "2026-11-29T10:30:00Z",
-   "dir": 93,
-   "avg": 1.7,
-   "gust": 6.1,
-   "min": 0.6,
-   "temp": 18,
-   "pressure": null
-  },
-  {
-   "t": "2026-11-29T10:50:00Z",
-   "dir": 125,
-   "avg": 1.7,
-   "gust": 2.8,
-   "min": 0.0,
-   "temp": 18.2,
-   "pressure": null
-  },
   {
    "t": "2026-11-29T11:00:00Z",
    "dir": 188,
@@ -1145,38 +1127,12 @@
    "pressure": null
   },
   {
-   "t": "2026-11-30T22:35:00Z",
-   "dir": 84,
-   "avg": 8.0,
-   "gust": 14.4,
-   "min": 4.6,
-   "temp": 15.4
-  },
-  {
-   "t": "2026-11-30T22:40:00Z",
-   "dir": 72,
-   "avg": 8.0,
-   "gust": 14.3,
-   "min": 2.4,
-   "temp": 15.4,
-   "pressure": null
-  },
-  {
    "t": "2026-11-30T22:47:00Z",
    "dir": 59,
    "avg": 8.0,
    "gust": 11.1,
    "min": 3.1,
    "temp": 15.3
-  },
-  {
-   "t": "2026-11-30T22:50:00Z",
-   "dir": 85,
-   "avg": 8.0,
-   "gust": 12.8,
-   "min": 3.7,
-   "temp": 15.4,
-   "pressure": null
   },
   {
    "t": "2026-11-30T22:59:00Z",
@@ -1883,6 +1839,38 @@
    "gust": 25.9,
    "min": 8.0,
    "temp": 17.8
+  },
+  {
+   "t": "2026-12-01T10:34:00Z",
+   "dir": 82,
+   "avg": 17.6,
+   "gust": 28.9,
+   "min": 6.5,
+   "temp": 18
+  },
+  {
+   "t": "2026-12-01T10:40:00Z",
+   "dir": 72,
+   "avg": 19.4,
+   "gust": 35.4,
+   "min": 19.4,
+   "temp": 17.9
+  },
+  {
+   "t": "2026-12-01T10:46:00Z",
+   "dir": 80,
+   "avg": 24.1,
+   "gust": 33.9,
+   "min": 13.0,
+   "temp": 17.9
+  },
+  {
+   "t": "2026-12-01T10:52:00Z",
+   "dir": 96,
+   "avg": 20.9,
+   "gust": 24.1,
+   "min": 4.6,
+   "temp": 18.1
   }
  ]
 }

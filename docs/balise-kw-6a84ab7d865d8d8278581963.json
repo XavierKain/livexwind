@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T15:19:40Z",
+ "generatedAt": "2026-12-01T15:40:57Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -23,6 +23,5 @@
  },
  "period": 600,
  "silence": 1260,
- "history": [],
- "checkedAt": "2026-12-01T15:20:30Z"
+ "history": []
 }

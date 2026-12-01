@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T09:31:07Z",
+ "generatedAt": "2026-12-01T09:49:58Z",
  "balise": {
   "id": 269,
   "name": "Tarifa Spin Out — Playa de Valdevaqueros",
@@ -9,14 +9,14 @@
   "url": "https://www.windguru.cz/station/269"
  },
  "current": {
-  "t": "2026-12-01T09:30:00Z",
+  "t": "2026-12-01T09:49:00Z",
   "dir": 193,
   "dirLabel": "SSO",
-  "avg": 8.3,
-  "gust": 16.9,
+  "avg": 12.9,
+  "gust": 24.4,
   "gustDir": null,
-  "min": 3.6,
-  "temp": 16.8,
+  "min": 7.2,
+  "temp": 17.7,
   "pressure": null,
   "lum": null,
   "stale": false
@@ -1177,14 +1177,6 @@
    "temp": 14.3
   },
   {
-   "t": "2026-11-30T21:38:00Z",
-   "dir": 193,
-   "avg": 10.8,
-   "gust": 21.6,
-   "min": 5.0,
-   "temp": 14.3
-  },
-  {
    "t": "2026-11-30T21:45:00Z",
    "dir": 193,
    "avg": 5.4,
@@ -2087,6 +2079,30 @@
    "gust": 16.9,
    "min": 3.6,
    "temp": 16.8
+  },
+  {
+   "t": "2026-12-01T09:37:00Z",
+   "dir": 193,
+   "avg": 5.8,
+   "gust": 11.5,
+   "min": 2.1,
+   "temp": 17.1
+  },
+  {
+   "t": "2026-12-01T09:43:00Z",
+   "dir": 193,
+   "avg": 11.9,
+   "gust": 19.8,
+   "min": 6.1,
+   "temp": 17.3
+  },
+  {
+   "t": "2026-12-01T09:49:00Z",
+   "dir": 193,
+   "avg": 12.9,
+   "gust": 24.4,
+   "min": 7.2,
+   "temp": 17.7
   }
  ]
 }

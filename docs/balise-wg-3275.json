@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T20:47:32Z",
+ "generatedAt": "2026-12-01T21:05:12Z",
  "balise": {
   "id": 3275,
   "name": "Zahara de los Atunes — Zahara",
@@ -9,15 +9,15 @@
   "url": "https://www.windguru.cz/station/3275"
  },
  "current": {
-  "t": "2026-12-01T20:47:00Z",
-  "dir": 58,
-  "dirLabel": "ENE",
+  "t": "2026-12-01T21:04:00Z",
+  "dir": 23,
+  "dirLabel": "NNE",
   "avg": 8.0,
-  "gust": 16.1,
+  "gust": 9.6,
   "gustDir": null,
   "min": 3.1,
-  "temp": 16.7,
-  "pressure": 1022.5,
+  "temp": 16.6,
+  "pressure": 1022.4,
   "lum": null,
   "stale": false
  },
@@ -624,22 +624,6 @@
    "gust": 6.5,
    "min": 1.5,
    "temp": 16.1
-  },
-  {
-   "t": "2026-12-01T08:53:00Z",
-   "dir": 57,
-   "avg": 6.5,
-   "gust": 14.4,
-   "min": 3.1,
-   "temp": 16.3
-  },
-  {
-   "t": "2026-12-01T08:59:00Z",
-   "dir": 96,
-   "avg": 8.0,
-   "gust": 13.0,
-   "min": 1.5,
-   "temp": 16.5
   },
   {
    "t": "2026-12-01T09:05:00Z",
@@ -1544,6 +1528,30 @@
    "gust": 16.1,
    "min": 3.1,
    "temp": 16.7
+  },
+  {
+   "t": "2026-12-01T20:53:00Z",
+   "dir": 81,
+   "avg": 9.6,
+   "gust": 11.1,
+   "min": 3.1,
+   "temp": 16.7
+  },
+  {
+   "t": "2026-12-01T20:58:00Z",
+   "dir": 70,
+   "avg": 8.0,
+   "gust": 13.0,
+   "min": 4.6,
+   "temp": 16.6
+  },
+  {
+   "t": "2026-12-01T21:04:00Z",
+   "dir": 23,
+   "avg": 8.0,
+   "gust": 9.6,
+   "min": 3.1,
+   "temp": 16.6
   }
  ]
 }

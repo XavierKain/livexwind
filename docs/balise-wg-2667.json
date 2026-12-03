@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T07:24:07Z",
+ "generatedAt": "2026-12-03T07:46:21Z",
  "balise": {
   "id": 2667,
   "name": "Tarifa — Campo de Futbol",
@@ -1102,37 +1102,12 @@
    "pressure": null
   },
   {
-   "t": "2026-12-02T19:26:00Z",
-   "dir": 64,
-   "avg": 25.9,
-   "gust": 40.4,
-   "min": 20.9,
-   "temp": 17.2
-  },
-  {
    "t": "2026-12-02T19:30:00Z",
    "dir": 91,
    "avg": 25.4,
    "gust": 33.3,
    "min": 14.3,
    "temp": 17.2,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-02T19:37:00Z",
-   "dir": 49,
-   "avg": 22.6,
-   "gust": 40.4,
-   "min": 17.6,
-   "temp": 17.2
-  },
-  {
-   "t": "2026-12-02T19:40:00Z",
-   "dir": 89,
-   "avg": 23.9,
-   "gust": 36.1,
-   "min": 15.2,
-   "temp": 17.3,
    "pressure": null
   },
   {

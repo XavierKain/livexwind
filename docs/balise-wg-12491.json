@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T18:23:58Z",
+ "generatedAt": "2026-12-03T04:44:19Z",
  "balise": {
   "id": 12491,
   "name": "Tarifa — WMO",
@@ -9,14 +9,14 @@
   "url": "https://www.windguru.cz/station/12491"
  },
  "current": {
-  "t": "2026-12-02T17:00:00Z",
-  "dir": 71,
-  "dirLabel": "ENE",
-  "avg": 29.1,
-  "gust": 42.8,
+  "t": "2026-12-03T04:00:00Z",
+  "dir": 98,
+  "dirLabel": "E",
+  "avg": 37.4,
+  "gust": 53.3,
   "gustDir": null,
   "min": null,
-  "temp": 16.5,
+  "temp": 16.7,
   "pressure": null,
   "lum": null,
   "stale": false
@@ -24,24 +24,6 @@
  "period": 600,
  "silence": 1260,
  "history": [
-  {
-   "t": "2026-11-30T20:00:00Z",
-   "dir": 81,
-   "avg": 13.3,
-   "gust": 24.4,
-   "min": null,
-   "temp": 15.7,
-   "pressure": null
-  },
-  {
-   "t": "2026-11-30T23:00:00Z",
-   "dir": 72,
-   "avg": 25.2,
-   "gust": 41.7,
-   "min": null,
-   "temp": 15.5,
-   "pressure": null
-  },
   {
    "t": "2026-12-01T11:00:00Z",
    "dir": 91,
@@ -75,7 +57,8 @@
    "avg": 29.8,
    "gust": 46.9,
    "min": null,
-   "temp": 15.9
+   "temp": 15.9,
+   "pressure": null
   },
   {
    "t": "2026-12-02T06:00:00Z",
@@ -83,7 +66,17 @@
    "avg": 27.4,
    "gust": 37.4,
    "min": null,
-   "temp": 15.6
+   "temp": 15.6,
+   "pressure": null
+  },
+  {
+   "t": "2026-12-02T10:00:00Z",
+   "dir": 81,
+   "avg": 27.8,
+   "gust": 41.1,
+   "min": null,
+   "temp": 15.9,
+   "pressure": null
   },
   {
    "t": "2026-12-02T12:00:00Z",
@@ -91,7 +84,8 @@
    "avg": 29.4,
    "gust": 43.9,
    "min": null,
-   "temp": 16.2
+   "temp": 16.2,
+   "pressure": null
   },
   {
    "t": "2026-12-02T13:00:00Z",
@@ -99,7 +93,8 @@
    "avg": 24.1,
    "gust": 42.8,
    "min": null,
-   "temp": 17.6
+   "temp": 17.6,
+   "pressure": null
   },
   {
    "t": "2026-12-02T14:00:00Z",
@@ -107,7 +102,8 @@
    "avg": 29.8,
    "gust": 46.5,
    "min": null,
-   "temp": 16.7
+   "temp": 16.7,
+   "pressure": null
   },
   {
    "t": "2026-12-02T17:00:00Z",
@@ -115,8 +111,16 @@
    "avg": 29.1,
    "gust": 42.8,
    "min": null,
-   "temp": 16.5
+   "temp": 16.5,
+   "pressure": null
+  },
+  {
+   "t": "2026-12-03T04:00:00Z",
+   "dir": 98,
+   "avg": 37.4,
+   "gust": 53.3,
+   "min": null,
+   "temp": 16.7
   }
- ],
- "checkedAt": "2026-12-03T04:23:57Z"
+ ]
 }

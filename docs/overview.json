@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-04T04:02:00Z",
+    "t": "2026-12-04T04:22:00Z",
     "dir": 134,
     "dirLabel": "SE",
     "avg": 14.0,
     "gust": 16.0,
     "gustDir": 134,
     "gustDirLabel": "SE",
-    "min": 14.0,
+    "min": 13.0,
     "temp": 6.0,
     "lum": null,
     "stale": false
@@ -26,11 +26,11 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-04T04:09:00Z",
-    "dir": 70,
-    "dirLabel": "ENE",
+    "t": "2026-12-04T04:27:00Z",
+    "dir": 93,
+    "dirLabel": "E",
     "avg": 5.6,
-    "gust": 5.6,
+    "gust": 7.4,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-04T04:09:00Z",
-    "dir": 103,
+    "t": "2026-12-04T04:27:00Z",
+    "dir": 102,
     "dirLabel": "ESE",
-    "avg": 18.5,
-    "gust": 20.4,
+    "avg": 14.8,
+    "gust": 16.7,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -64,19 +64,19 @@
    "name": "Tarifa — Campo de Futbol",
    "provider": "wg",
    "current": {
-    "t": "2026-12-04T04:10:00Z",
-    "dir": 80,
-    "dirLabel": "E",
+    "t": "2026-12-04T04:28:00Z",
+    "dir": 125,
+    "dirLabel": "SE",
     "avg": 17.6,
-    "gust": 30.6,
+    "gust": null,
     "gustDir": null,
-    "min": 6.5,
-    "temp": 17,
-    "pressure": 1031.1,
+    "min": null,
+    "temp": null,
+    "pressure": 1031,
     "lum": null,
     "stale": false
    },
-   "period": 360
+   "period": 240
   },
   {
    "key": "kw-6a84ad4f865d8d8278583ca6",
@@ -122,14 +122,14 @@
    "name": "Tarifa — WMO",
    "provider": "wg",
    "current": {
-    "t": "2026-12-03T22:00:00Z",
-    "dir": 90,
+    "t": "2026-12-04T04:00:00Z",
+    "dir": 85,
     "dirLabel": "E",
-    "avg": 32.8,
-    "gust": 47.6,
+    "avg": 32.0,
+    "gust": 49.3,
     "gustDir": null,
     "min": null,
-    "temp": 16.5,
+    "temp": 16.6,
     "pressure": null,
     "lum": null,
     "stale": false
@@ -142,14 +142,14 @@
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
    "current": {
-    "t": "2026-12-04T04:10:00Z",
+    "t": "2026-12-04T04:30:00Z",
     "dir": 83,
     "dirLabel": "E",
-    "avg": 11.1,
-    "gust": 25.2,
+    "avg": 13.6,
+    "gust": 29.1,
     "gustDir": null,
-    "min": 0.0,
-    "temp": 16.3,
+    "min": 4.7,
+    "temp": 16.2,
     "pressure": null,
     "lum": null,
     "stale": false
@@ -162,11 +162,11 @@
    "name": "Zahara de los Atunes — Zahara",
    "provider": "wg",
    "current": {
-    "t": "2026-12-04T04:13:00Z",
-    "dir": 82,
-    "dirLabel": "E",
+    "t": "2026-12-04T04:29:00Z",
+    "dir": 51,
+    "dirLabel": "NE",
     "avg": 9.6,
-    "gust": 14.4,
+    "gust": 16.1,
     "gustDir": null,
     "min": 3.1,
     "temp": 17.1,
@@ -174,7 +174,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 360
+   "period": 300
   }
  ]
 }

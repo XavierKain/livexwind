@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T03:15:52Z",
+ "generatedAt": "2026-12-05T03:39:45Z",
  "balise": {
   "id": 73091277,
   "name": "Semaphore d'Etel",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=semaphore-d-etel"
  },
  "current": {
-  "t": "2026-12-05T03:13:00Z",
-  "dir": 67,
-  "dirLabel": "ENE",
+  "t": "2026-12-05T03:37:00Z",
+  "dir": 55,
+  "dirLabel": "NE",
   "avg": 11.1,
-  "gust": 11.1,
+  "gust": 13.0,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,22 +23,6 @@
  "period": 240,
  "silence": 1140,
  "history": [
-  {
-   "t": "2026-12-03T03:19:00Z",
-   "dir": 153,
-   "avg": 14.8,
-   "gust": 16.7,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-03T03:31:00Z",
-   "dir": 151,
-   "avg": 16.7,
-   "gust": 20.4,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-03T03:49:00Z",
    "dir": 155,
@@ -1184,33 +1168,9 @@
    "temp": null
   },
   {
-   "t": "2026-12-04T15:22:00Z",
-   "dir": 114,
-   "avg": 9.3,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-04T15:28:00Z",
-   "dir": 103,
-   "avg": 11.1,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-04T15:34:00Z",
    "dir": 94,
    "avg": 13.0,
-   "gust": 16.7,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-04T15:38:00Z",
-   "dir": 100,
-   "avg": 14.8,
    "gust": 16.7,
    "min": null,
    "temp": null
@@ -2172,6 +2132,38 @@
    "dir": 67,
    "avg": 11.1,
    "gust": 11.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-05T03:19:00Z",
+   "dir": 64,
+   "avg": 9.3,
+   "gust": 11.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-05T03:25:00Z",
+   "dir": 57,
+   "avg": 9.3,
+   "gust": 11.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-05T03:31:00Z",
+   "dir": 53,
+   "avg": 11.1,
+   "gust": 13.0,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-05T03:37:00Z",
+   "dir": 55,
+   "avg": 11.1,
+   "gust": 13.0,
    "min": null,
    "temp": null
   }

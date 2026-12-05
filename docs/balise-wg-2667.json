@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T12:27:43Z",
+ "generatedAt": "2026-12-05T12:48:48Z",
  "balise": {
   "id": 2667,
   "name": "Tarifa — Campo de Futbol",
@@ -9,30 +9,21 @@
   "url": "https://www.windguru.cz/station/2667"
  },
  "current": {
-  "t": "2026-12-05T12:27:00Z",
-  "dir": 114,
-  "dirLabel": "ESE",
-  "avg": 16.1,
-  "gust": 33.9,
+  "t": "2026-12-05T12:48:00Z",
+  "dir": 94,
+  "dirLabel": "E",
+  "avg": 17.6,
+  "gust": 24.1,
   "gustDir": null,
-  "min": 6.5,
-  "temp": 18.1,
-  "pressure": 1031.5,
+  "min": 9.6,
+  "temp": 17.8,
+  "pressure": 1030.8,
   "lum": null,
   "stale": false
  },
  "period": 300,
  "silence": 600,
  "history": [
-  {
-   "t": "2026-12-03T12:30:00Z",
-   "dir": 84,
-   "avg": 29.6,
-   "gust": 39.8,
-   "min": 14.6,
-   "temp": 17.9,
-   "pressure": null
-  },
   {
    "t": "2026-12-03T12:49:00Z",
    "dir": 81,
@@ -1164,23 +1155,6 @@
    "pressure": null
   },
   {
-   "t": "2026-12-05T00:37:00Z",
-   "dir": 77,
-   "avg": 20.9,
-   "gust": 35.4,
-   "min": 11.1,
-   "temp": 16.9
-  },
-  {
-   "t": "2026-12-05T00:40:00Z",
-   "dir": 82,
-   "avg": 20.0,
-   "gust": 31.5,
-   "min": 10.9,
-   "temp": 16.8,
-   "pressure": null
-  },
-  {
    "t": "2026-12-05T00:48:00Z",
    "dir": 34,
    "avg": 20.9,
@@ -1921,6 +1895,38 @@
    "gust": 33.9,
    "min": 6.5,
    "temp": 18.1
+  },
+  {
+   "t": "2026-12-05T12:33:00Z",
+   "dir": 83,
+   "avg": 19.4,
+   "gust": 35.4,
+   "min": 11.1,
+   "temp": 17.9
+  },
+  {
+   "t": "2026-12-05T12:38:00Z",
+   "dir": 60,
+   "avg": 20.9,
+   "gust": 25.9,
+   "min": 3.1,
+   "temp": 17.9
+  },
+  {
+   "t": "2026-12-05T12:43:00Z",
+   "dir": 68,
+   "avg": 19.4,
+   "gust": 33.9,
+   "min": 9.6,
+   "temp": 17.8
+  },
+  {
+   "t": "2026-12-05T12:48:00Z",
+   "dir": 94,
+   "avg": 17.6,
+   "gust": 24.1,
+   "min": 9.6,
+   "temp": 17.8
   }
  ]
 }

@@ -50,16 +50,26 @@ struct WindLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                HStack(spacing: 2) {
+                // Plus étroit que l'île dynamique quand macOS relaie l'activité
+                // dans la barre des menus : sans ces garde-fous, SwiftUI rogne
+                // le chiffre plutôt que la flèche, et « 12 » devient « 1… ».
+                HStack(spacing: 1) {
                     WindArrow(degrees: state.directionDegrees, color: color)
-                        .frame(width: 10, height: 10)
+                        .frame(width: 9, height: 9)
                     Text(unit.format(kmh: state.averageKmh))
                         .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .layoutPriority(1)
                 }
             } compactTrailing: {
                 Text(unit.format(kmh: state.gustKmh))
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(.orange)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             } minimal: {
                 // Emplacement partagé avec une autre activité : il n'y tient que
                 // deux éléments. On garde la force et la direction — la rafale
@@ -68,6 +78,10 @@ struct WindLiveActivity: Widget {
                     Text(unit.format(kmh: state.averageKmh))
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(color)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .layoutPriority(1)
                     WindArrow(degrees: state.directionDegrees, color: color)
                         .frame(width: 9, height: 9)
                 }

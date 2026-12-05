@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T08:00:38Z",
+ "generatedAt": "2026-12-05T08:23:41Z",
  "balise": {
   "id": 3275,
   "name": "Zahara de los Atunes — Zahara",
@@ -9,29 +9,21 @@
   "url": "https://www.windguru.cz/station/3275"
  },
  "current": {
-  "t": "2026-12-05T08:00:00Z",
-  "dir": 45,
-  "dirLabel": "NE",
+  "t": "2026-12-05T08:23:00Z",
+  "dir": 326,
+  "dirLabel": "NO",
   "avg": 1.5,
-  "gust": 3.1,
+  "gust": 0.0,
   "gustDir": null,
   "min": 0.0,
-  "temp": 16,
-  "pressure": 1026.9,
+  "temp": 16.2,
+  "pressure": 1027,
   "lum": null,
   "stale": false
  },
- "period": 60,
+ "period": 300,
  "silence": 690,
  "history": [
-  {
-   "t": "2026-12-03T08:18:00Z",
-   "dir": 56,
-   "avg": 6.5,
-   "gust": 6.5,
-   "min": 1.5,
-   "temp": 16.8
-  },
   {
    "t": "2026-12-03T08:30:00Z",
    "dir": 62,
@@ -1213,38 +1205,12 @@
    "pressure": null
   },
   {
-   "t": "2026-12-04T20:09:00Z",
-   "dir": 57,
-   "avg": 8.0,
-   "gust": 22.6,
-   "min": 4.6,
-   "temp": 16.9
-  },
-  {
-   "t": "2026-12-04T20:10:00Z",
-   "dir": 57,
-   "avg": 8.0,
-   "gust": 9.1,
-   "min": 4.6,
-   "temp": 16.9,
-   "pressure": null
-  },
-  {
    "t": "2026-12-04T20:16:00Z",
    "dir": 57,
    "avg": 8.0,
    "gust": null,
    "min": null,
    "temp": 16.9
-  },
-  {
-   "t": "2026-12-04T20:20:00Z",
-   "dir": 57,
-   "avg": 8.0,
-   "gust": null,
-   "min": null,
-   "temp": 16.9,
-   "pressure": null
   },
   {
    "t": "2026-12-04T21:00:00Z",
@@ -2032,14 +1998,6 @@
    "pressure": null
   },
   {
-   "t": "2026-12-05T05:02:00Z",
-   "dir": 345,
-   "avg": 4.6,
-   "gust": 9.6,
-   "min": 1.5,
-   "temp": 16.4
-  },
-  {
    "t": "2026-12-05T05:09:00Z",
    "dir": 92,
    "avg": 4.6,
@@ -2369,6 +2327,38 @@
    "gust": 3.1,
    "min": 0.0,
    "temp": 16
+  },
+  {
+   "t": "2026-12-05T08:05:00Z",
+   "dir": 295,
+   "avg": 1.5,
+   "gust": 4.6,
+   "min": 0.0,
+   "temp": 15.9
+  },
+  {
+   "t": "2026-12-05T08:11:00Z",
+   "dir": 49,
+   "avg": 1.5,
+   "gust": 3.1,
+   "min": 0.0,
+   "temp": 15.9
+  },
+  {
+   "t": "2026-12-05T08:16:00Z",
+   "dir": 91,
+   "avg": 1.5,
+   "gust": 6.5,
+   "min": 0.0,
+   "temp": 16.1
+  },
+  {
+   "t": "2026-12-05T08:23:00Z",
+   "dir": 326,
+   "avg": 1.5,
+   "gust": 0.0,
+   "min": 0.0,
+   "temp": 16.2
   }
  ]
 }

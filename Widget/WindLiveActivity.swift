@@ -6,7 +6,9 @@ struct WindLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WindActivityAttributes.self) { context in
             LiveActivityContent(context: context)
-                .activityBackgroundTint(Color.black.opacity(0.55))
+                // Sur le Mac, ce panneau s'ouvre par-dessus une fenêtre claire :
+                // à 0,55 le blanc traversait et le texte devenait illisible.
+                .activityBackgroundTint(Color.black.opacity(0.95))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let state = context.state
@@ -15,23 +17,43 @@ struct WindLiveActivity: Widget {
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
+                    // Les coins de l'île dynamique sont arrondis : collé au bord,
+                    // le libellé passe sous la courbe et le « m » de « moyen »
+                    // disparaît. Quelques points de marge l'en écartent.
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("moyen").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text("moyen")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
                             Text(unit.format(kmh: state.averageKmh))
                                 .font(.system(size: 30, weight: .bold, design: .rounded))
                                 .foregroundStyle(color)
-                            Text(unit.shortSymbol).font(.system(size: 11)).foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                            Text(unit.shortSymbol)
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
+                    .padding(.leading, 6)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text("rafales").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text("rafales")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                         Text("\(unit.format(kmh: state.gustKmh)) \(unit.shortSymbol)")
                             .font(.system(size: 20, weight: .semibold, design: .rounded))
                             .foregroundStyle(.orange)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                     }
+                    .padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     HStack(spacing: 4) {
@@ -70,19 +92,19 @@ struct WindLiveActivity: Widget {
                     WindArrow(degrees: state.directionDegrees, color: color)
                         .frame(width: 9, height: 9)
                     Text(unit.format(kmh: state.averageKmh))
-                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.6)
                         .layoutPriority(1)
                 }
             } compactTrailing: {
                 Text(unit.format(kmh: state.gustKmh))
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundStyle(.orange)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.6)
             } minimal: {
                 // Emplacement partagé avec une autre activité : il n'y tient que
                 // deux éléments. On garde la force et la direction — la rafale

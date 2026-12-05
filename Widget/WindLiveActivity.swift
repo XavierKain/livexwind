@@ -42,11 +42,24 @@ struct WindLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 8) {
+                    // Le nom du spot ne tient pas dans la pastille compacte sans
+                    // rapetisser les chiffres. Il est ici, sur toute la largeur,
+                    // où la vue dépliée lui laisse la place : c'est ce que le Mac
+                    // ouvre quand on clique la pastille.
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 4) {
+                            Label(context.attributes.baliseName, systemImage: "wind")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Spacer(minLength: 4)
+                            Text(state.readingDate, style: .time)
+                                .font(.system(size: 10))
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
                         WindSparkline(values: state.trendKmh, color: color)
                             .frame(height: 20)
-                        Text(state.readingDate, style: .time)
-                            .font(.system(size: 10)).foregroundStyle(.secondary)
                     }
                 }
             } compactLeading: {
@@ -57,19 +70,19 @@ struct WindLiveActivity: Widget {
                     WindArrow(degrees: state.directionDegrees, color: color)
                         .frame(width: 9, height: 9)
                     Text(unit.format(kmh: state.averageKmh))
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.5)
                         .layoutPriority(1)
                 }
             } compactTrailing: {
                 Text(unit.format(kmh: state.gustKmh))
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .foregroundStyle(.orange)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
             } minimal: {
                 // Emplacement partagé avec une autre activité : il n'y tient que
                 // deux éléments. On garde la force et la direction — la rafale

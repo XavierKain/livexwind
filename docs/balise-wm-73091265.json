@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T03:43:39Z",
+ "generatedAt": "2026-12-06T04:04:33Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-12-06T03:42:00Z",
+  "t": "2026-12-06T04:02:00Z",
   "dir": 68,
   "dirLabel": "ENE",
   "avg": 9.3,
-  "gust": 13.0,
+  "gust": 14.8,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,22 +23,6 @@
  "period": 240,
  "silence": 1050,
  "history": [
-  {
-   "t": "2026-12-04T03:47:00Z",
-   "dir": 89,
-   "avg": 5.6,
-   "gust": 7.4,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-04T04:00:00Z",
-   "dir": 79,
-   "avg": 5.6,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-04T04:15:00Z",
    "dir": 68,
@@ -1184,22 +1168,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-05T15:50:00Z",
-   "dir": 111,
-   "avg": 11.1,
-   "gust": 14.8,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-05T15:59:00Z",
-   "dir": 113,
-   "avg": 13.0,
-   "gust": 16.7,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-05T16:00:00Z",
    "dir": 108,
    "avg": 11.1,
@@ -2040,14 +2008,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-06T00:51:00Z",
-   "dir": 17,
-   "avg": 3.7,
-   "gust": 5.6,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-06T01:00:00Z",
    "dir": 23,
    "avg": 5.6,
@@ -2252,6 +2212,38 @@
    "dir": 68,
    "avg": 9.3,
    "gust": 13.0,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-06T03:46:00Z",
+   "dir": 68,
+   "avg": 9.3,
+   "gust": 13.0,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-06T03:52:00Z",
+   "dir": 64,
+   "avg": 9.3,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-06T03:58:00Z",
+   "dir": 73,
+   "avg": 9.3,
+   "gust": 16.7,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-06T04:02:00Z",
+   "dir": 68,
+   "avg": 9.3,
+   "gust": 14.8,
    "min": null,
    "temp": null
   }

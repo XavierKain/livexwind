@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T06:34:50Z",
+ "generatedAt": "2026-12-07T06:58:00Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-12-07T06:33:00Z",
-  "dir": 1,
-  "dirLabel": "N",
-  "avg": 5.6,
-  "gust": 7.4,
+  "t": "2026-12-07T06:55:00Z",
+  "dir": 13,
+  "dirLabel": "NNE",
+  "avg": 3.7,
+  "gust": 5.6,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,14 +23,6 @@
  "period": 240,
  "silence": 780,
  "history": [
-  {
-   "t": "2026-12-05T06:48:00Z",
-   "dir": 77,
-   "avg": 7.4,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-05T07:00:00Z",
    "dir": 69,
@@ -1176,42 +1168,10 @@
    "temp": null
   },
   {
-   "t": "2026-12-06T18:36:00Z",
-   "dir": 82,
-   "avg": 7.4,
-   "gust": 13.0,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-06T18:42:00Z",
-   "dir": 81,
-   "avg": 9.3,
-   "gust": 14.8,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-06T18:46:00Z",
    "dir": 87,
    "avg": 5.6,
    "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-06T18:52:00Z",
-   "dir": 79,
-   "avg": 5.6,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-06T18:58:00Z",
-   "dir": 72,
-   "avg": 9.3,
-   "gust": 13.0,
    "min": null,
    "temp": null
   },
@@ -1880,14 +1840,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-07T03:39:00Z",
-   "dir": 76,
-   "avg": 5.6,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-07T03:45:00Z",
    "dir": 39,
    "avg": 3.7,
@@ -2132,6 +2084,38 @@
    "dir": 1,
    "avg": 5.6,
    "gust": 7.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T06:37:00Z",
+   "dir": 21,
+   "avg": 5.6,
+   "gust": 7.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T06:43:00Z",
+   "dir": 18,
+   "avg": 5.6,
+   "gust": 7.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T06:49:00Z",
+   "dir": 17,
+   "avg": 5.6,
+   "gust": 7.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T06:55:00Z",
+   "dir": 13,
+   "avg": 3.7,
+   "gust": 5.6,
    "min": null,
    "temp": null
   }

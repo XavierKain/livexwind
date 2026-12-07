@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T12:04:43Z",
+ "generatedAt": "2026-12-07T12:27:26Z",
  "balise": {
   "id": 73091277,
   "name": "Semaphore d'Etel",
@@ -9,10 +9,10 @@
   "url": "https://www.windmorbihan.com/?spot=semaphore-d-etel"
  },
  "current": {
-  "t": "2026-12-07T12:03:00Z",
-  "dir": 67,
+  "t": "2026-12-07T12:21:00Z",
+  "dir": 62,
   "dirLabel": "ENE",
-  "avg": 13.0,
+  "avg": 14.8,
   "gust": 16.7,
   "gustDir": null,
   "min": null,
@@ -20,17 +20,9 @@
   "lum": null,
   "stale": false
  },
- "period": 240,
+ "period": 120,
  "silence": 960,
  "history": [
-  {
-   "t": "2026-12-05T12:20:00Z",
-   "dir": 159,
-   "avg": 16.7,
-   "gust": 18.5,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-05T12:30:00Z",
    "dir": 164,
@@ -1176,42 +1168,10 @@
    "temp": null
   },
   {
-   "t": "2026-12-07T00:06:00Z",
-   "dir": 25,
-   "avg": 5.6,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-07T00:10:00Z",
-   "dir": 39,
-   "avg": 7.4,
-   "gust": 9.3,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-07T00:16:00Z",
    "dir": 73,
    "avg": 9.3,
    "gust": 13.0,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-07T00:20:00Z",
-   "dir": 94,
-   "avg": 9.3,
-   "gust": 13.0,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-07T00:26:00Z",
-   "dir": 91,
-   "avg": 9.3,
-   "gust": 11.1,
    "min": null,
    "temp": null
   },
@@ -1920,14 +1880,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-07T09:24:00Z",
-   "dir": 26,
-   "avg": 9.3,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-07T09:32:00Z",
    "dir": 17,
    "avg": 7.4,
@@ -2155,6 +2107,38 @@
    "t": "2026-12-07T12:03:00Z",
    "dir": 67,
    "avg": 13.0,
+   "gust": 16.7,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T12:07:00Z",
+   "dir": 74,
+   "avg": 13.0,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T12:11:00Z",
+   "dir": 64,
+   "avg": 13.0,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T12:19:00Z",
+   "dir": 69,
+   "avg": 13.0,
+   "gust": 16.7,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-07T12:21:00Z",
+   "dir": 62,
+   "avg": 14.8,
    "gust": 16.7,
    "min": null,
    "temp": null

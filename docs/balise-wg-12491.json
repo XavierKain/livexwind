@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T06:28:25Z",
+ "generatedAt": "2026-12-10T14:32:35Z",
  "balise": {
   "id": 12491,
   "name": "Tarifa — WMO",
@@ -9,14 +9,14 @@
   "url": "https://www.windguru.cz/station/12491"
  },
  "current": {
-  "t": "2026-12-10T05:00:00Z",
-  "dir": 72,
-  "dirLabel": "ENE",
-  "avg": 12.6,
-  "gust": 20.6,
+  "t": "2026-12-10T14:00:00Z",
+  "dir": 99,
+  "dirLabel": "E",
+  "avg": 20.2,
+  "gust": 30.2,
   "gustDir": null,
   "min": null,
-  "temp": 13,
+  "temp": 17.5,
   "pressure": null,
   "lum": null,
   "stale": false
@@ -24,33 +24,6 @@
  "period": 600,
  "silence": 1260,
  "history": [
-  {
-   "t": "2026-12-08T10:00:00Z",
-   "dir": 78,
-   "avg": 30.9,
-   "gust": 46.1,
-   "min": null,
-   "temp": 17.5,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-08T12:00:00Z",
-   "dir": 89,
-   "avg": 30.2,
-   "gust": 43.9,
-   "min": null,
-   "temp": 18,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-08T13:00:00Z",
-   "dir": 79,
-   "avg": 25.6,
-   "gust": 44.3,
-   "min": null,
-   "temp": 17.5,
-   "pressure": null
-  },
   {
    "t": "2026-12-08T16:00:00Z",
    "dir": 86,
@@ -112,7 +85,14 @@
    "gust": 20.6,
    "min": null,
    "temp": 13
+  },
+  {
+   "t": "2026-12-10T14:00:00Z",
+   "dir": 99,
+   "avg": 20.2,
+   "gust": 30.2,
+   "min": null,
+   "temp": 17.5
   }
- ],
- "checkedAt": "2026-12-10T14:11:29Z"
+ ]
 }

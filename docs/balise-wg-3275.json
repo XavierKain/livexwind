@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T07:41:28Z",
+ "generatedAt": "2026-12-10T08:01:56Z",
  "balise": {
   "id": 3275,
   "name": "Zahara de los Atunes — Zahara",
@@ -24,23 +24,6 @@
  "period": 600,
  "silence": 1860,
  "history": [
-  {
-   "t": "2026-12-08T07:48:00Z",
-   "dir": 70,
-   "avg": 4.6,
-   "gust": 4.6,
-   "min": 3.1,
-   "temp": 16.2
-  },
-  {
-   "t": "2026-12-08T08:00:00Z",
-   "dir": 74,
-   "avg": 3.5,
-   "gust": 5.2,
-   "min": 0.7,
-   "temp": 16,
-   "pressure": null
-  },
   {
    "t": "2026-12-08T08:18:00Z",
    "dir": 51,

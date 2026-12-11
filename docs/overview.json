@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-11T07:43:00Z",
+    "t": "2026-12-11T08:03:00Z",
     "dir": 336,
     "dirLabel": "NNO",
-    "avg": 28.0,
+    "avg": 27.0,
     "gust": 33.0,
     "gustDir": 336,
     "gustDirLabel": "NNO",
-    "min": 25.0,
+    "min": 24.0,
     "temp": 13.0,
     "lum": 65.0,
     "stale": false
@@ -26,8 +26,8 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-11T07:50:00Z",
-    "dir": 308,
+    "t": "2026-12-11T08:08:00Z",
+    "dir": 311,
     "dirLabel": "NO",
     "avg": 22.2,
     "gust": 24.1,
@@ -37,7 +37,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 360
   },
   {
    "key": "wm-73091277",
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-11T07:51:00Z",
-    "dir": 312,
+    "t": "2026-12-11T08:06:00Z",
+    "dir": 309,
     "dirLabel": "NO",
-    "avg": 20.4,
-    "gust": 22.2,
+    "avg": 22.2,
+    "gust": 24.1,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -64,15 +64,15 @@
    "name": "Tarifa — Campo de Futbol",
    "provider": "wg",
    "current": {
-    "t": "2026-12-11T04:35:00Z",
-    "dir": 84,
-    "dirLabel": "E",
-    "avg": 4.6,
-    "gust": null,
+    "t": "2026-12-11T08:10:00Z",
+    "dir": 344,
+    "dirLabel": "NNO",
+    "avg": 0.0,
+    "gust": 3.1,
     "gustDir": null,
-    "min": null,
-    "temp": null,
-    "pressure": 1026.1,
+    "min": 0.0,
+    "temp": 11,
+    "pressure": 1027.4,
     "lum": null,
     "stale": false
    },
@@ -103,18 +103,18 @@
    "name": "Balneario Tarifa",
    "provider": "kw",
    "current": {
-    "t": "2026-12-11T04:35:00Z",
-    "dir": 84,
-    "dirLabel": "E",
-    "avg": 8.9,
-    "gust": null,
+    "t": "2026-12-11T08:15:00Z",
+    "dir": 344,
+    "dirLabel": "NNO",
+    "avg": 4.3,
+    "gust": 7.8,
     "gustDir": null,
-    "min": null,
-    "temp": null,
+    "min": 4.3,
+    "temp": 11.2,
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 60
   },
   {
    "key": "wg-12491",
@@ -142,14 +142,14 @@
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
    "current": {
-    "t": "2026-12-11T07:53:00Z",
+    "t": "2026-12-11T08:12:00Z",
     "dir": 83,
     "dirLabel": "E",
     "avg": 0.0,
     "gust": 0.0,
     "gustDir": null,
     "min": 0.0,
-    "temp": 8.5,
+    "temp": 8.6,
     "pressure": null,
     "lum": null,
     "stale": false

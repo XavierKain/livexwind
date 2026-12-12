@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T09:58:33Z",
+ "generatedAt": "2026-12-12T10:21:36Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-12-12T09:56:00Z",
-  "dir": 221,
+  "t": "2026-12-12T10:18:00Z",
+  "dir": 217,
   "dirLabel": "SO",
-  "avg": 20.4,
-  "gust": 24.1,
+  "avg": 16.7,
+  "gust": 20.4,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,22 +23,6 @@
  "period": 240,
  "silence": 780,
  "history": [
-  {
-   "t": "2026-12-10T10:05:00Z",
-   "dir": 279,
-   "avg": 27.8,
-   "gust": 29.6,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-10T10:15:00Z",
-   "dir": 283,
-   "avg": 29.6,
-   "gust": 33.3,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-10T10:31:00Z",
    "dir": 276,
@@ -1184,22 +1168,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-11T22:07:00Z",
-   "dir": 340,
-   "avg": 7.4,
-   "gust": 7.4,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-11T22:13:00Z",
-   "dir": 337,
-   "avg": 5.6,
-   "gust": 7.4,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-11T22:19:00Z",
    "dir": 323,
    "avg": 5.6,
@@ -1920,14 +1888,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-12T07:14:00Z",
-   "dir": 160,
-   "avg": 11.1,
-   "gust": 11.1,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-12T07:20:00Z",
    "dir": 157,
    "avg": 11.1,
@@ -2148,6 +2108,38 @@
    "dir": 221,
    "avg": 20.4,
    "gust": 24.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-12T10:02:00Z",
+   "dir": 219,
+   "avg": 16.7,
+   "gust": 18.5,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-12T10:08:00Z",
+   "dir": 214,
+   "avg": 18.5,
+   "gust": 22.2,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-12T10:14:00Z",
+   "dir": 216,
+   "avg": 18.5,
+   "gust": 20.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-12T10:18:00Z",
+   "dir": 217,
+   "avg": 16.7,
+   "gust": 20.4,
    "min": null,
    "temp": null
   }

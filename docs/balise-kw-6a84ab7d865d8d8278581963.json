@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T07:19:04Z",
+ "generatedAt": "2026-12-13T07:36:14Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -21,7 +21,7 @@
   "lum": null,
   "stale": false
  },
- "period": 60,
+ "period": 300,
  "silence": 510,
  "history": [
   {
@@ -1041,34 +1041,10 @@
    "temp": null
   },
   {
-   "t": "2026-12-12T19:20:00Z",
-   "dir": 332,
-   "avg": 8.9,
-   "gust": 14.3,
-   "min": 10.7,
-   "temp": null
-  },
-  {
-   "t": "2026-12-12T19:25:00Z",
-   "dir": 284,
-   "avg": 10.7,
-   "gust": 9.3,
-   "min": 4.3,
-   "temp": null
-  },
-  {
    "t": "2026-12-12T19:30:00Z",
    "dir": 352,
    "avg": 8.9,
    "gust": 7.8,
-   "min": 4.3,
-   "temp": null
-  },
-  {
-   "t": "2026-12-12T19:35:00Z",
-   "dir": 34,
-   "avg": 5.7,
-   "gust": 11.1,
    "min": 4.3,
    "temp": null
   },
@@ -1906,38 +1882,6 @@
   },
   {
    "t": "2026-12-13T04:20:00Z",
-   "dir": 258,
-   "avg": 4.3,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-13T04:21:00Z",
-   "dir": 258,
-   "avg": 4.3,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-13T04:22:00Z",
-   "dir": 258,
-   "avg": 4.3,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-13T04:23:00Z",
-   "dir": 258,
-   "avg": 4.3,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-13T04:24:00Z",
    "dir": 258,
    "avg": 4.3,
    "gust": null,

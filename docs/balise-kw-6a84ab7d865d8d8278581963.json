@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T04:14:09Z",
+ "generatedAt": "2026-12-13T04:25:36Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -10,28 +10,20 @@
   "url": "https://kwind.app/station/6a84ab7d865d8d8278581963"
  },
  "current": {
-  "t": "2026-12-13T04:14:00Z",
+  "t": "2026-12-13T04:25:00Z",
   "dir": 258,
   "dirLabel": "OSO",
   "avg": 4.3,
-  "gust": 4.6,
+  "gust": null,
   "gustDir": null,
-  "min": 4.3,
-  "temp": 12.3,
+  "min": null,
+  "temp": null,
   "lum": null,
   "stale": false
  },
  "period": 300,
  "silence": 690,
  "history": [
-  {
-   "t": "2026-12-11T04:15:00Z",
-   "dir": 61,
-   "avg": 8.9,
-   "gust": 12.6,
-   "min": 7.4,
-   "temp": null
-  },
   {
    "t": "2026-12-11T04:30:00Z",
    "dir": 84,
@@ -961,22 +953,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-12T16:20:00Z",
-   "dir": 288,
-   "avg": 25.2,
-   "gust": 35.2,
-   "min": 21.9,
-   "temp": null
-  },
-  {
-   "t": "2026-12-12T16:25:00Z",
-   "dir": 285,
-   "avg": 26.9,
-   "gust": 38.5,
-   "min": 20.4,
-   "temp": null
-  },
-  {
    "t": "2026-12-12T16:34:00Z",
    "dir": 300,
    "avg": 26.9,
@@ -1903,6 +1879,23 @@
    "gust": 4.6,
    "min": 4.3,
    "temp": 12.3
+  },
+  {
+   "t": "2026-12-13T04:19:00Z",
+   "dir": 258,
+   "avg": 4.3,
+   "gust": null,
+   "min": null,
+   "temp": 12.3
+  },
+  {
+   "t": "2026-12-13T04:25:00Z",
+   "dir": 258,
+   "avg": 4.3,
+   "gust": null,
+   "min": null,
+   "temp": null
   }
- ]
+ ],
+ "checkedAt": "2026-12-13T04:32:04Z"
 }

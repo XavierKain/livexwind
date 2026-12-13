@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T14:03:18Z",
+ "generatedAt": "2026-12-13T14:20:38Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,8 +9,8 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-12-13T14:01:00Z",
-  "dir": 268,
+  "t": "2026-12-13T14:18:00Z",
+  "dir": 276,
   "dirLabel": "O",
   "avg": 13.0,
   "gust": 14.8,
@@ -23,22 +23,6 @@
  "period": 240,
  "silence": 780,
  "history": [
-  {
-   "t": "2026-12-11T14:05:00Z",
-   "dir": 317,
-   "avg": 20.4,
-   "gust": 22.2,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-11T14:17:00Z",
-   "dir": 320,
-   "avg": 20.4,
-   "gust": 24.1,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-11T14:35:00Z",
    "dir": 317,
@@ -1184,22 +1168,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-13T02:05:00Z",
-   "dir": 273,
-   "avg": 20.4,
-   "gust": 24.1,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-13T02:11:00Z",
-   "dir": 273,
-   "avg": 22.2,
-   "gust": 24.1,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-13T02:17:00Z",
    "dir": 276,
    "avg": 22.2,
@@ -2154,6 +2122,30 @@
   {
    "t": "2026-12-13T14:01:00Z",
    "dir": 268,
+   "avg": 13.0,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-13T14:08:00Z",
+   "dir": 270,
+   "avg": 14.8,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-13T14:14:00Z",
+   "dir": 273,
+   "avg": 13.0,
+   "gust": 14.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-13T14:18:00Z",
+   "dir": 276,
    "avg": 13.0,
    "gust": 14.8,
    "min": null,

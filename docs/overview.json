@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-15T07:33:00Z",
+    "t": "2026-12-15T07:53:00Z",
     "dir": 134,
     "dirLabel": "SE",
-    "avg": 21.0,
-    "gust": 24.0,
+    "avg": 20.0,
+    "gust": 23.0,
     "gustDir": 134,
     "gustDirLabel": "SE",
-    "min": 18.0,
+    "min": 16.0,
     "temp": 5.0,
     "lum": 65.0,
     "stale": false
@@ -26,11 +26,11 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-15T07:38:00Z",
-    "dir": 203,
+    "t": "2026-12-15T08:02:00Z",
+    "dir": 210,
     "dirLabel": "SSO",
     "avg": 14.8,
-    "gust": 14.8,
+    "gust": 18.5,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-15T07:36:00Z",
-    "dir": 199,
+    "t": "2026-12-15T07:58:00Z",
+    "dir": 204,
     "dirLabel": "SSO",
-    "avg": 25.9,
-    "gust": 27.8,
+    "avg": 29.6,
+    "gust": 31.5,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -76,7 +76,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 300
+   "period": 60
   },
   {
    "key": "kw-6a84ad4f865d8d8278583ca6",
@@ -103,18 +103,18 @@
    "name": "Balneario Tarifa",
    "provider": "kw",
    "current": {
-    "t": "2026-12-15T04:22:00Z",
-    "dir": 82,
-    "dirLabel": "E",
+    "t": "2026-12-15T08:05:00Z",
+    "dir": 32,
+    "dirLabel": "NNE",
     "avg": 13.9,
-    "gust": null,
+    "gust": 22.4,
     "gustDir": null,
-    "min": null,
-    "temp": null,
+    "min": 8.9,
+    "temp": 15.2,
     "lum": null,
     "stale": false
    },
-   "period": 300
+   "period": 60
   },
   {
    "key": "wg-12491",
@@ -142,13 +142,13 @@
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
    "current": {
-    "t": "2026-12-15T07:43:00Z",
+    "t": "2026-12-15T08:02:00Z",
     "dir": 83,
     "dirLabel": "E",
-    "avg": 10.8,
-    "gust": 23.7,
+    "avg": 14.0,
+    "gust": 27.7,
     "gustDir": null,
-    "min": 5.4,
+    "min": 5.8,
     "temp": 14.7,
     "pressure": null,
     "lum": null,

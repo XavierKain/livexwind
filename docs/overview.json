@@ -6,16 +6,16 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-16T06:53:00Z",
+    "t": "2026-12-16T07:13:00Z",
     "dir": 134,
     "dirLabel": "SE",
-    "avg": 29.0,
-    "gust": 31.0,
+    "avg": 28.0,
+    "gust": 30.0,
     "gustDir": 134,
     "gustDirLabel": "SE",
-    "min": 26.0,
-    "temp": 3.0,
-    "lum": null,
+    "min": 25.0,
+    "temp": 2.0,
+    "lum": 10.0,
     "stale": false
    },
    "period": 600
@@ -26,11 +26,11 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-16T07:02:00Z",
-    "dir": 179,
+    "t": "2026-12-16T07:28:00Z",
+    "dir": 178,
     "dirLabel": "S",
     "avg": 16.7,
-    "gust": 20.4,
+    "gust": 22.2,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -45,18 +45,18 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-16T07:02:00Z",
-    "dir": 180,
+    "t": "2026-12-16T07:24:00Z",
+    "dir": 185,
     "dirLabel": "S",
-    "avg": 33.3,
-    "gust": 37.0,
+    "avg": 37.0,
+    "gust": 38.9,
     "gustDir": null,
     "min": null,
     "temp": null,
     "lum": null,
     "stale": false
    },
-   "period": 360
+   "period": 240
   },
   {
    "key": "wg-2667",
@@ -76,7 +76,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 60
+   "period": 240
   },
   {
    "key": "kw-6a84ad4f865d8d8278583ca6",
@@ -114,7 +114,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 60
+   "period": 240
   },
   {
    "key": "wg-12491",
@@ -142,7 +142,7 @@
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
    "current": {
-    "t": "2026-12-16T07:05:00Z",
+    "t": "2026-12-16T07:24:00Z",
     "dir": 83,
     "dirLabel": "E",
     "avg": 0.0,

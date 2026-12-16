@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T15:57:38Z",
+ "generatedAt": "2026-12-16T16:18:43Z",
  "balise": {
   "id": 73091277,
   "name": "Semaphore d'Etel",
@@ -9,36 +9,20 @@
   "url": "https://www.windmorbihan.com/?spot=semaphore-d-etel"
  },
  "current": {
-  "t": "2026-12-16T15:54:00Z",
-  "dir": 187,
-  "dirLabel": "S",
-  "avg": 35.2,
-  "gust": 38.9,
+  "t": "2026-12-16T16:17:00Z",
+  "dir": 202,
+  "dirLabel": "SSO",
+  "avg": 44.4,
+  "gust": 48.2,
   "gustDir": null,
   "min": null,
   "temp": null,
   "lum": null,
   "stale": false
  },
- "period": 240,
- "silence": 780,
+ "period": 120,
+ "silence": 870,
  "history": [
-  {
-   "t": "2026-12-14T16:02:00Z",
-   "dir": 267,
-   "avg": 14.8,
-   "gust": 16.7,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-14T16:16:00Z",
-   "dir": 268,
-   "avg": 5.6,
-   "gust": 5.6,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-14T16:36:00Z",
    "dir": 225,
@@ -1184,22 +1168,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-16T04:05:00Z",
-   "dir": 197,
-   "avg": 25.9,
-   "gust": 27.8,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-16T04:11:00Z",
-   "dir": 195,
-   "avg": 27.8,
-   "gust": 29.6,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-16T04:17:00Z",
    "dir": 193,
    "avg": 27.8,
@@ -2156,6 +2124,38 @@
    "dir": 187,
    "avg": 35.2,
    "gust": 38.9,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-16T15:58:00Z",
+   "dir": 192,
+   "avg": 46.3,
+   "gust": 55.6,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-16T16:06:00Z",
+   "dir": 200,
+   "avg": 55.6,
+   "gust": 61.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-16T16:08:00Z",
+   "dir": 202,
+   "avg": 53.7,
+   "gust": 61.1,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-16T16:17:00Z",
+   "dir": 202,
+   "avg": 44.4,
+   "gust": 48.2,
    "min": null,
    "temp": null
   }

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T22:53:20Z",
+ "generatedAt": "2026-12-17T23:16:38Z",
  "balise": {
   "id": 73091277,
   "name": "Semaphore d'Etel",
@@ -9,10 +9,10 @@
   "url": "https://www.windmorbihan.com/?spot=semaphore-d-etel"
  },
  "current": {
-  "t": "2026-12-17T22:51:00Z",
-  "dir": 192,
+  "t": "2026-12-17T23:13:00Z",
+  "dir": 193,
   "dirLabel": "SSO",
-  "avg": 57.4,
+  "avg": 55.6,
   "gust": 64.8,
   "gustDir": null,
   "min": null,
@@ -23,14 +23,6 @@
  "period": 240,
  "silence": 1140,
  "history": [
-  {
-   "t": "2026-12-15T23:01:00Z",
-   "dir": 186,
-   "avg": 31.5,
-   "gust": 35.2,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-15T23:19:00Z",
    "dir": 188,
@@ -1176,34 +1168,10 @@
    "temp": null
   },
   {
-   "t": "2026-12-17T10:54:00Z",
-   "dir": 188,
-   "avg": 33.3,
-   "gust": 37.0,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-17T10:58:00Z",
-   "dir": 184,
-   "avg": 29.6,
-   "gust": 33.3,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-17T11:04:00Z",
    "dir": 190,
    "avg": 27.8,
    "gust": 29.6,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-17T11:08:00Z",
-   "dir": 193,
-   "avg": 31.5,
-   "gust": 33.3,
    "min": null,
    "temp": null
   },
@@ -1888,14 +1856,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-17T20:09:00Z",
-   "dir": 196,
-   "avg": 44.4,
-   "gust": 53.7,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-17T20:15:00Z",
    "dir": 194,
    "avg": 48.2,
@@ -2107,6 +2067,38 @@
    "t": "2026-12-17T22:51:00Z",
    "dir": 192,
    "avg": 57.4,
+   "gust": 64.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-17T22:57:00Z",
+   "dir": 193,
+   "avg": 59.3,
+   "gust": 68.5,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-17T23:03:00Z",
+   "dir": 195,
+   "avg": 57.4,
+   "gust": 64.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-17T23:09:00Z",
+   "dir": 191,
+   "avg": 51.9,
+   "gust": 57.4,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-17T23:13:00Z",
+   "dir": 193,
+   "avg": 55.6,
    "gust": 64.8,
    "min": null,
    "temp": null

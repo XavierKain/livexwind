@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T10:02:20Z",
+ "generatedAt": "2026-12-17T10:26:30Z",
  "balise": {
   "id": 269,
   "name": "Tarifa Spin Out — Playa de Valdevaqueros",
@@ -9,14 +9,14 @@
   "url": "https://www.windguru.cz/station/269"
  },
  "current": {
-  "t": "2026-12-17T10:01:00Z",
+  "t": "2026-12-17T10:25:00Z",
   "dir": 83,
   "dirLabel": "E",
-  "avg": 1.4,
-  "gust": 3.6,
+  "avg": 1.1,
+  "gust": 2.1,
   "gustDir": null,
   "min": 0.0,
-  "temp": 14,
+  "temp": 14.5,
   "pressure": null,
   "lum": null,
   "stale": false
@@ -24,15 +24,6 @@
  "period": 300,
  "silence": 690,
  "history": [
-  {
-   "t": "2026-12-15T10:20:00Z",
-   "dir": 83,
-   "avg": 16.5,
-   "gust": 28.0,
-   "min": 7.6,
-   "temp": 17.9,
-   "pressure": null
-  },
   {
    "t": "2026-12-15T10:30:00Z",
    "dir": 83,
@@ -1259,46 +1250,12 @@
    "pressure": null
   },
   {
-   "t": "2026-12-16T22:06:00Z",
-   "dir": 83,
-   "avg": 0.0,
-   "gust": 0.0,
-   "min": 0.0,
-   "temp": 14.2
-  },
-  {
-   "t": "2026-12-16T22:10:00Z",
-   "dir": 83,
-   "avg": 0.0,
-   "gust": 0.0,
-   "min": 0.0,
-   "temp": 14.2,
-   "pressure": null
-  },
-  {
    "t": "2026-12-16T22:19:00Z",
    "dir": 83,
    "avg": 0.0,
    "gust": 0.0,
    "min": 0.0,
    "temp": 14.1
-  },
-  {
-   "t": "2026-12-16T22:20:00Z",
-   "dir": 83,
-   "avg": 0.0,
-   "gust": 0.0,
-   "min": 0.0,
-   "temp": 14.1,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-16T22:26:00Z",
-   "dir": 83,
-   "avg": 0.0,
-   "gust": 0.0,
-   "min": 0.0,
-   "temp": 14.2
   },
   {
    "t": "2026-12-16T22:30:00Z",
@@ -1982,6 +1939,38 @@
    "gust": 3.6,
    "min": 0.0,
    "temp": 14
+  },
+  {
+   "t": "2026-12-17T10:07:00Z",
+   "dir": 83,
+   "avg": 6.1,
+   "gust": 9.0,
+   "min": 3.6,
+   "temp": 14.1
+  },
+  {
+   "t": "2026-12-17T10:13:00Z",
+   "dir": 83,
+   "avg": 3.9,
+   "gust": 5.4,
+   "min": 0.0,
+   "temp": 14.2
+  },
+  {
+   "t": "2026-12-17T10:19:00Z",
+   "dir": 83,
+   "avg": 3.6,
+   "gust": 6.5,
+   "min": 0.0,
+   "temp": 14.3
+  },
+  {
+   "t": "2026-12-17T10:25:00Z",
+   "dir": 83,
+   "avg": 1.1,
+   "gust": 2.1,
+   "min": 0.0,
+   "temp": 14.5
   }
  ]
 }

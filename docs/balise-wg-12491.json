@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T17:52:32Z",
+ "generatedAt": "2026-12-17T18:13:04Z",
  "balise": {
   "id": 12491,
   "name": "Tarifa — WMO",
@@ -24,15 +24,6 @@
  "period": 600,
  "silence": 1260,
  "history": [
-  {
-   "t": "2026-12-15T18:00:00Z",
-   "dir": 77,
-   "avg": 24.1,
-   "gust": 33.5,
-   "min": null,
-   "temp": 15.4,
-   "pressure": null
-  },
   {
    "t": "2026-12-16T00:00:00Z",
    "dir": 91,

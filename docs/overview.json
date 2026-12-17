@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-17T06:43:00Z",
+    "t": "2026-12-17T07:03:00Z",
     "dir": 134,
     "dirLabel": "SE",
-    "avg": 18.0,
-    "gust": 26.0,
-    "gustDir": 156,
-    "gustDirLabel": "SSE",
-    "min": 12.0,
+    "avg": 15.0,
+    "gust": 22.0,
+    "gustDir": 134,
+    "gustDirLabel": "SE",
+    "min": 11.0,
     "temp": 8.0,
     "lum": null,
     "stale": false
@@ -26,10 +26,10 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-17T06:54:00Z",
-    "dir": 170,
-    "dirLabel": "S",
-    "avg": 7.4,
+    "t": "2026-12-17T07:14:00Z",
+    "dir": 165,
+    "dirLabel": "SSE",
+    "avg": 9.3,
     "gust": 11.1,
     "gustDir": null,
     "min": null,
@@ -45,18 +45,18 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-17T06:55:00Z",
-    "dir": 137,
+    "t": "2026-12-17T07:15:00Z",
+    "dir": 143,
     "dirLabel": "SE",
     "avg": 16.7,
-    "gust": 18.5,
+    "gust": 20.4,
     "gustDir": null,
     "min": null,
     "temp": null,
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 120
   },
   {
    "key": "wg-2667",

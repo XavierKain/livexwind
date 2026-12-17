@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T14:48:22Z",
+ "generatedAt": "2026-12-17T15:08:43Z",
  "balise": {
   "id": 64,
   "name": "Pyla Pilat",
@@ -9,13 +9,13 @@
   "url": "https://www.balisemeteo.com/balise.php?idBalise=64"
  },
  "current": {
-  "t": "2026-12-17T14:43:00Z",
-  "dir": 202,
-  "dirLabel": "SSO",
-  "avg": 18.0,
+  "t": "2026-12-17T15:03:00Z",
+  "dir": 246,
+  "dirLabel": "OSO",
+  "avg": 20.0,
   "gust": 28.0,
-  "gustDir": 202,
-  "gustDirLabel": "SSO",
+  "gustDir": 224,
+  "gustDirLabel": "SO",
   "min": 10.0,
   "temp": 10.0,
   "lum": 65.0,
@@ -24,22 +24,6 @@
  "period": 600,
  "silence": 1860,
  "history": [
-  {
-   "t": "2026-12-15T14:53:00Z",
-   "dir": 134,
-   "avg": 9.0,
-   "gust": 15.0,
-   "min": 5.0,
-   "temp": 16.0
-  },
-  {
-   "t": "2026-12-15T15:03:00Z",
-   "dir": 134,
-   "avg": 10.0,
-   "gust": 15.0,
-   "min": 2.0,
-   "temp": 16.0
-  },
   {
    "t": "2026-12-15T15:23:00Z",
    "dir": 134,
@@ -1620,6 +1604,22 @@
    "t": "2026-12-17T14:43:00Z",
    "dir": 202,
    "avg": 18.0,
+   "gust": 28.0,
+   "min": 10.0,
+   "temp": 10.0
+  },
+  {
+   "t": "2026-12-17T14:53:00Z",
+   "dir": 224,
+   "avg": 19.0,
+   "gust": 28.0,
+   "min": 10.0,
+   "temp": 10.0
+  },
+  {
+   "t": "2026-12-17T15:03:00Z",
+   "dir": 246,
+   "avg": 20.0,
    "gust": 28.0,
    "min": 10.0,
    "temp": 10.0

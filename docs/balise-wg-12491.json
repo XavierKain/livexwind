@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T04:12:16Z",
+ "generatedAt": "2026-12-19T04:22:28Z",
  "balise": {
   "id": 12491,
   "name": "Tarifa — WMO",
@@ -120,5 +120,6 @@
    "min": null,
    "temp": 15.4
   }
- ]
+ ],
+ "checkedAt": "2026-12-19T04:32:57Z"
 }

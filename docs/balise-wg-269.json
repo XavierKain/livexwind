@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T05:58:34Z",
+ "generatedAt": "2026-12-19T06:21:28Z",
  "balise": {
   "id": 269,
   "name": "Tarifa Spin Out — Playa de Valdevaqueros",
@@ -24,23 +24,6 @@
  "period": 60,
  "silence": 1860,
  "history": [
-  {
-   "t": "2026-12-17T06:00:00Z",
-   "dir": 83,
-   "avg": 0.4,
-   "gust": 2.2,
-   "min": 0.0,
-   "temp": 13.6,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-17T06:19:00Z",
-   "dir": 83,
-   "avg": 0.0,
-   "gust": 0.0,
-   "min": 0.0,
-   "temp": 13.4
-  },
   {
    "t": "2026-12-17T06:30:00Z",
    "dir": 83,
@@ -1272,38 +1255,12 @@
    "pressure": null
   },
   {
-   "t": "2026-12-18T18:06:00Z",
-   "dir": 83,
-   "avg": 39.5,
-   "gust": 48.2,
-   "min": 31.3,
-   "temp": 17
-  },
-  {
-   "t": "2026-12-18T18:10:00Z",
-   "dir": 83,
-   "avg": 37.0,
-   "gust": 46.1,
-   "min": 27.8,
-   "temp": 17,
-   "pressure": null
-  },
-  {
    "t": "2026-12-18T18:18:00Z",
    "dir": 83,
    "avg": 41.7,
    "gust": 50.3,
    "min": 32.0,
    "temp": 17
-  },
-  {
-   "t": "2026-12-18T18:20:00Z",
-   "dir": 83,
-   "avg": 37.2,
-   "gust": 45.9,
-   "min": 26.5,
-   "temp": 17,
-   "pressure": null
   },
   {
    "t": "2026-12-18T18:29:00Z",

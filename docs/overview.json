@@ -6,16 +6,16 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-19T07:13:00Z",
+    "t": "2026-12-19T07:33:00Z",
     "dir": 270,
     "dirLabel": "O",
-    "avg": 46.0,
-    "gust": 57.0,
+    "avg": 44.0,
+    "gust": 52.0,
     "gustDir": 270,
     "gustDirLabel": "O",
-    "min": 39.0,
-    "temp": 11.0,
-    "lum": null,
+    "min": 37.0,
+    "temp": 12.0,
+    "lum": 5.0,
     "stale": false
    },
    "period": 600
@@ -26,11 +26,11 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-19T07:16:00Z",
+    "t": "2026-12-19T07:40:00Z",
     "dir": 253,
     "dirLabel": "OSO",
-    "avg": 42.6,
-    "gust": 48.2,
+    "avg": 46.3,
+    "gust": 55.6,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-19T07:16:00Z",
-    "dir": 261,
-    "dirLabel": "O",
-    "avg": 61.1,
-    "gust": 66.7,
+    "t": "2026-12-19T07:39:00Z",
+    "dir": 252,
+    "dirLabel": "OSO",
+    "avg": 70.4,
+    "gust": 85.2,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -76,7 +76,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 60
+   "period": 300
   },
   {
    "key": "kw-6a84ad4f865d8d8278583ca6",
@@ -122,14 +122,14 @@
    "name": "Tarifa — WMO",
    "provider": "wg",
    "current": {
-    "t": "2026-12-19T02:00:00Z",
-    "dir": 216,
+    "t": "2026-12-19T07:00:00Z",
+    "dir": 218,
     "dirLabel": "SO",
-    "avg": 38.5,
-    "gust": 60.9,
+    "avg": 33.5,
+    "gust": 55.4,
     "gustDir": null,
     "min": null,
-    "temp": 15.4,
+    "temp": 15.1,
     "pressure": null,
     "lum": null,
     "stale": false
@@ -154,7 +154,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 60
+   "period": 600
   },
   {
    "key": "wg-3275",

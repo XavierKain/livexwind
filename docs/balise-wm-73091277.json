@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T11:04:52Z",
+ "generatedAt": "2026-12-19T11:27:55Z",
  "balise": {
   "id": 73091277,
   "name": "Semaphore d'Etel",
@@ -9,11 +9,11 @@
   "url": "https://www.windmorbihan.com/?spot=semaphore-d-etel"
  },
  "current": {
-  "t": "2026-12-19T11:02:00Z",
-  "dir": 235,
-  "dirLabel": "SO",
-  "avg": 61.1,
-  "gust": 72.2,
+  "t": "2026-12-19T11:22:00Z",
+  "dir": 241,
+  "dirLabel": "OSO",
+  "avg": 83.3,
+  "gust": 92.6,
   "gustDir": null,
   "min": null,
   "temp": null,
@@ -23,14 +23,6 @@
  "period": 120,
  "silence": 960,
  "history": [
-  {
-   "t": "2026-12-17T11:17:00Z",
-   "dir": 187,
-   "avg": 27.8,
-   "gust": 31.5,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-17T11:30:00Z",
    "dir": 179,
@@ -1176,34 +1168,10 @@
    "temp": null
   },
   {
-   "t": "2026-12-18T23:05:00Z",
-   "dir": 185,
-   "avg": 55.6,
-   "gust": 61.1,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-18T23:10:00Z",
-   "dir": 185,
-   "avg": 55.6,
-   "gust": 66.7,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-18T23:17:00Z",
    "dir": 184,
    "avg": 55.6,
    "gust": 61.1,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-18T23:20:00Z",
-   "dir": 184,
-   "avg": 53.7,
-   "gust": 63.0,
    "min": null,
    "temp": null
   },
@@ -1864,14 +1832,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-19T08:19:00Z",
-   "dir": 253,
-   "avg": 63.0,
-   "gust": 70.4,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-19T08:25:00Z",
    "dir": 248,
    "avg": 64.8,
@@ -2092,6 +2052,30 @@
    "dir": 235,
    "avg": 61.1,
    "gust": 72.2,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-19T11:06:00Z",
+   "dir": 231,
+   "avg": 57.4,
+   "gust": 64.8,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-19T11:14:00Z",
+   "dir": 235,
+   "avg": 66.7,
+   "gust": 72.2,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-19T11:22:00Z",
+   "dir": 241,
+   "avg": 83.3,
+   "gust": 92.6,
    "min": null,
    "temp": null
   }

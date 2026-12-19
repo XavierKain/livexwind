@@ -6,14 +6,14 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-19T01:03:00Z",
+    "t": "2026-12-19T01:23:00Z",
     "dir": 180,
     "dirLabel": "S",
-    "avg": 25.0,
-    "gust": 46.0,
+    "avg": 28.0,
+    "gust": 43.0,
     "gustDir": 180,
     "gustDirLabel": "S",
-    "min": 12.0,
+    "min": 17.0,
     "temp": 11.0,
     "lum": null,
     "stale": false
@@ -64,15 +64,15 @@
    "name": "Tarifa — Campo de Futbol",
    "provider": "wg",
    "current": {
-    "t": "2026-12-19T01:18:00Z",
-    "dir": 227,
-    "dirLabel": "SO",
-    "avg": 37.0,
-    "gust": 41.9,
+    "t": "2026-12-19T01:38:00Z",
+    "dir": 203,
+    "dirLabel": "SSO",
+    "avg": 41.9,
+    "gust": 56.1,
     "gustDir": null,
-    "min": 27.4,
-    "temp": 15.1,
-    "pressure": 1020.2,
+    "min": 24.1,
+    "temp": 14.9,
+    "pressure": 1020,
     "lum": null,
     "stale": false
    },
@@ -114,7 +114,7 @@
     "lum": null,
     "stale": false
    },
-   "period": 900
+   "period": 600
   },
   {
    "key": "wg-12491",

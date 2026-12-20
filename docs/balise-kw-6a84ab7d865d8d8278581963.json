@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-20T07:05:22Z",
+ "generatedAt": "2026-12-20T07:22:52Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -21,7 +21,7 @@
   "lum": null,
   "stale": false
  },
- "period": 60,
+ "period": 240,
  "silence": 600,
  "history": [
   {
@@ -281,27 +281,11 @@
    "temp": null
   },
   {
-   "t": "2026-12-19T19:10:00Z",
-   "dir": 304,
-   "avg": 44.6,
-   "gust": 59.3,
-   "min": 21.9,
-   "temp": null
-  },
-  {
    "t": "2026-12-19T19:15:00Z",
    "dir": 288,
    "avg": 46.1,
    "gust": 62.6,
    "min": 33.2,
-   "temp": null
-  },
-  {
-   "t": "2026-12-19T19:20:00Z",
-   "dir": 284,
-   "avg": 44.6,
-   "gust": 51.5,
-   "min": 25.2,
    "temp": null
   },
   {
@@ -1145,63 +1129,7 @@
    "temp": null
   },
   {
-   "t": "2026-12-20T04:07:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": 24.1,
-   "min": 23.7,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:08:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": 24.1,
-   "min": 23.7,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:09:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-20T04:10:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:11:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:12:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": 30.4,
-   "min": 23.7,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:13:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:14:00Z",
    "dir": 322,
    "avg": 21.9,
    "gust": null,
@@ -1217,47 +1145,7 @@
    "temp": null
   },
   {
-   "t": "2026-12-20T04:16:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:17:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:18:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:19:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-20T04:20:00Z",
-   "dir": 322,
-   "avg": 21.9,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:21:00Z",
    "dir": 322,
    "avg": 21.9,
    "gust": null,

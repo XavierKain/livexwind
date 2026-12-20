@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-20T07:06:53Z",
+ "generatedAt": "2026-12-20T07:27:23Z",
  "balise": {
   "id": 2667,
   "name": "Tarifa — Campo de Futbol",
@@ -21,7 +21,7 @@
   "lum": null,
   "stale": false
  },
- "period": 60,
+ "period": 180,
  "silence": 690,
  "history": [
   {
@@ -1070,38 +1070,12 @@
    "pressure": null
   },
   {
-   "t": "2026-12-19T19:10:00Z",
-   "dir": 293,
-   "avg": 41.3,
-   "gust": 56.5,
-   "min": 25.9,
-   "temp": 16,
-   "pressure": null
-  },
-  {
    "t": "2026-12-19T19:15:00Z",
    "dir": 288,
    "avg": 41.9,
    "gust": 58.0,
    "min": 28.9,
    "temp": 16
-  },
-  {
-   "t": "2026-12-19T19:20:00Z",
-   "dir": 293,
-   "avg": 40.0,
-   "gust": 52.0,
-   "min": 22.8,
-   "temp": 16,
-   "pressure": null
-  },
-  {
-   "t": "2026-12-19T19:25:00Z",
-   "dir": 264,
-   "avg": 37.0,
-   "gust": 51.5,
-   "min": 17.6,
-   "temp": 16.2
   },
   {
    "t": "2026-12-19T19:30:00Z",
@@ -1988,60 +1962,12 @@
    "temp": 13.3
   },
   {
-   "t": "2026-12-20T04:08:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": 19.4,
-   "min": 19.4,
-   "temp": 13.3
-  },
-  {
-   "t": "2026-12-20T04:09:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": 13.3
-  },
-  {
    "t": "2026-12-20T04:10:00Z",
    "dir": 322,
    "avg": 17.6,
    "gust": null,
    "min": null,
    "temp": 13.3
-  },
-  {
-   "t": "2026-12-20T04:11:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": 13.3
-  },
-  {
-   "t": "2026-12-20T04:12:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": 25.7,
-   "min": 19.4,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:13:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:14:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
   },
   {
    "t": "2026-12-20T04:15:00Z",
@@ -2052,47 +1978,7 @@
    "temp": null
   },
   {
-   "t": "2026-12-20T04:16:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:17:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:18:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:19:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-20T04:20:00Z",
-   "dir": 322,
-   "avg": 17.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-20T04:21:00Z",
    "dir": 322,
    "avg": 17.6,
    "gust": null,

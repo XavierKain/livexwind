@@ -6,16 +6,16 @@
    "name": "Pyla Pilat",
    "provider": "ffvl",
    "current": {
-    "t": "2026-12-21T07:33:00Z",
+    "t": "2026-12-21T07:53:00Z",
     "dir": 314,
     "dirLabel": "NO",
-    "avg": 35.0,
-    "gust": 55.0,
+    "avg": 29.0,
+    "gust": 33.0,
     "gustDir": 314,
     "gustDirLabel": "NO",
-    "min": 26.0,
+    "min": 23.0,
     "temp": 10.0,
-    "lum": 60.0,
+    "lum": 65.0,
     "stale": false
    },
    "period": 600
@@ -26,18 +26,18 @@
    "name": "Isthme",
    "provider": "wm",
    "current": {
-    "t": "2026-12-21T07:42:00Z",
-    "dir": 264,
+    "t": "2026-12-21T08:06:00Z",
+    "dir": 265,
     "dirLabel": "O",
-    "avg": 9.3,
-    "gust": 11.1,
+    "avg": 20.4,
+    "gust": 22.2,
     "gustDir": null,
     "min": null,
     "temp": null,
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 360
   },
   {
    "key": "wm-73091277",
@@ -45,11 +45,11 @@
    "name": "Semaphore d'Etel",
    "provider": "wm",
    "current": {
-    "t": "2026-12-21T07:40:00Z",
-    "dir": 270,
-    "dirLabel": "O",
-    "avg": 18.5,
-    "gust": 22.2,
+    "t": "2026-12-21T08:04:00Z",
+    "dir": 256,
+    "dirLabel": "OSO",
+    "avg": 27.8,
+    "gust": 29.6,
     "gustDir": null,
     "min": null,
     "temp": null,

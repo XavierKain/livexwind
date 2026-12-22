@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T17:56:38Z",
+ "generatedAt": "2026-12-22T18:17:30Z",
  "balise": {
   "id": 64,
   "name": "Pyla Pilat",
@@ -9,29 +9,21 @@
   "url": "https://www.balisemeteo.com/balise.php?idBalise=64"
  },
  "current": {
-  "t": "2026-12-22T17:53:00Z",
+  "t": "2026-12-22T18:13:00Z",
   "dir": 22,
   "dirLabel": "NNE",
   "avg": 24.0,
   "gust": 50.0,
   "gustDir": 0,
   "gustDirLabel": "N",
-  "min": 11.0,
-  "temp": 10.0,
+  "min": 20.0,
+  "temp": 9.0,
   "lum": null,
   "stale": false
  },
  "period": 600,
  "silence": 1860,
  "history": [
-  {
-   "t": "2026-12-20T18:03:00Z",
-   "dir": 314,
-   "avg": 78.0,
-   "gust": 96.0,
-   "min": 67.0,
-   "temp": 12.0
-  },
   {
    "t": "2026-12-20T18:23:00Z",
    "dir": 314,
@@ -1097,14 +1089,6 @@
    "temp": 11.0
   },
   {
-   "t": "2026-12-22T06:13:00Z",
-   "dir": 22,
-   "avg": 44.0,
-   "gust": 72.0,
-   "min": 21.0,
-   "temp": 10.0
-  },
-  {
    "t": "2026-12-22T06:23:00Z",
    "dir": 22,
    "avg": 37.0,
@@ -1639,6 +1623,22 @@
    "gust": 50.0,
    "min": 11.0,
    "temp": 10.0
+  },
+  {
+   "t": "2026-12-22T18:03:00Z",
+   "dir": 22,
+   "avg": 26.0,
+   "gust": 50.0,
+   "min": 12.0,
+   "temp": 9.0
+  },
+  {
+   "t": "2026-12-22T18:13:00Z",
+   "dir": 22,
+   "avg": 24.0,
+   "gust": 50.0,
+   "min": 20.0,
+   "temp": 9.0
   }
  ]
 }

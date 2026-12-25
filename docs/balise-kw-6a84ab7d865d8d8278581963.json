@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-25T07:31:47Z",
+ "generatedAt": "2026-12-25T07:55:19Z",
  "balise": {
   "id": 3357180078,
   "code": "6a84ab7d865d8d8278581963",
@@ -21,7 +21,7 @@
   "lum": null,
   "stale": false
  },
- "period": 60,
+ "period": 300,
  "silence": 510,
  "history": [
   {
@@ -1041,43 +1041,11 @@
    "temp": null
   },
   {
-   "t": "2026-12-24T19:35:00Z",
-   "dir": 53,
-   "avg": 47.8,
-   "gust": 60.7,
-   "min": 23.7,
-   "temp": null
-  },
-  {
-   "t": "2026-12-24T19:40:00Z",
-   "dir": 301,
-   "avg": 47.8,
-   "gust": 64.1,
-   "min": 30.2,
-   "temp": null
-  },
-  {
    "t": "2026-12-24T19:45:00Z",
    "dir": 82,
    "avg": 47.8,
    "gust": 56.1,
    "min": 28.3,
-   "temp": null
-  },
-  {
-   "t": "2026-12-24T19:50:00Z",
-   "dir": 77,
-   "avg": 44.6,
-   "gust": 59.3,
-   "min": 26.9,
-   "temp": null
-  },
-  {
-   "t": "2026-12-24T19:55:00Z",
-   "dir": 71,
-   "avg": 42.8,
-   "gust": 52.8,
-   "min": 26.9,
    "temp": null
   },
   {
@@ -1903,23 +1871,7 @@
    "gust": null,
    "min": null,
    "temp": null
-  },
-  {
-   "t": "2026-12-25T04:32:00Z",
-   "dir": 68,
-   "avg": 39.6,
-   "gust": null,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-25T04:33:00Z",
-   "dir": 68,
-   "avg": 39.6,
-   "gust": null,
-   "min": null,
-   "temp": null
   }
  ],
- "checkedAt": "2026-12-25T07:43:52Z"
+ "checkedAt": "2026-12-25T08:01:21Z"
 }

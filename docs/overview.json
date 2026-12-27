@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-27T12:51:56Z",
+ "publishedAt": "2026-12-27T13:12:56Z",
  "spots": [
   {
    "key": "ffvl-64",
@@ -11,21 +11,21 @@
    "lat": 44.576116,
    "lon": -1.224723,
    "current": {
-    "t": "2026-12-27T12:43:00Z",
+    "t": "2026-12-27T13:03:00Z",
     "dir": 292,
     "dirLabel": "ONO",
-    "avg": 33.0,
-    "gust": 43.0,
+    "avg": 36.0,
+    "gust": 45.0,
     "gustDir": 292,
     "gustDirLabel": "ONO",
-    "min": 26.0,
+    "min": 25.0,
     "temp": 12.0,
     "lum": 65.0,
     "stale": false
    },
    "period": 600,
    "silence": 1860,
-   "generatedAt": "2026-12-27T12:47:16Z",
+   "generatedAt": "2026-12-27T13:07:16Z",
    "checkedAt": null
   },
   {
@@ -38,11 +38,11 @@
    "lat": 47.550833,
    "lon": -3.134722,
    "current": {
-    "t": "2026-12-27T12:47:00Z",
-    "dir": 292,
+    "t": "2026-12-27T13:09:00Z",
+    "dir": 289,
     "dirLabel": "ONO",
     "avg": 27.8,
-    "gust": 31.5,
+    "gust": 29.6,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -51,7 +51,7 @@
    },
    "period": 240,
    "silence": 600,
-   "generatedAt": "2026-12-27T12:49:40Z",
+   "generatedAt": "2026-12-27T13:11:02Z",
    "checkedAt": null
   },
   {
@@ -64,20 +64,20 @@
    "lat": 47.646112,
    "lon": -3.214433,
    "current": {
-    "t": "2026-12-27T12:46:00Z",
+    "t": "2026-12-27T13:06:00Z",
     "dir": 283,
     "dirLabel": "ONO",
-    "avg": 24.1,
-    "gust": 29.6,
+    "avg": 29.6,
+    "gust": 33.3,
     "gustDir": null,
     "min": null,
     "temp": null,
     "lum": null,
     "stale": false
    },
-   "period": 240,
+   "period": 120,
    "silence": 780,
-   "generatedAt": "2026-12-27T12:49:40Z",
+   "generatedAt": "2026-12-27T13:11:02Z",
    "checkedAt": null
   },
   {
@@ -143,20 +143,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-27T12:48:00Z",
-    "dir": 222,
-    "dirLabel": "SO",
-    "avg": 17.2,
-    "gust": 20.7,
+    "t": "2026-12-27T13:08:00Z",
+    "dir": 312,
+    "dirLabel": "NO",
+    "avg": 20.4,
+    "gust": 28.7,
     "gustDir": null,
-    "min": 12.2,
-    "temp": 16.4,
+    "min": 17.2,
+    "temp": 16.8,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 510,
-   "generatedAt": "2026-12-27T12:48:57Z",
+   "generatedAt": "2026-12-27T13:08:59Z",
    "checkedAt": null
   },
   {

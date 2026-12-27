@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T10:26:41Z",
+ "generatedAt": "2026-12-27T10:49:44Z",
  "balise": {
   "id": 73091265,
   "name": "Isthme",
@@ -9,10 +9,10 @@
   "url": "https://www.windmorbihan.com/?spot=isthme"
  },
  "current": {
-  "t": "2026-12-27T10:25:00Z",
-  "dir": 280,
-  "dirLabel": "O",
-  "avg": 31.5,
+  "t": "2026-12-27T10:47:00Z",
+  "dir": 283,
+  "dirLabel": "ONO",
+  "avg": 29.6,
   "gust": 33.3,
   "gustDir": null,
   "min": null,
@@ -23,22 +23,6 @@
  "period": 240,
  "silence": 780,
  "history": [
-  {
-   "t": "2026-12-25T10:30:00Z",
-   "dir": 263,
-   "avg": 14.8,
-   "gust": 18.5,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-25T10:46:00Z",
-   "dir": 263,
-   "avg": 25.9,
-   "gust": 27.8,
-   "min": null,
-   "temp": null
-  },
   {
    "t": "2026-12-25T11:04:00Z",
    "dir": 264,
@@ -1184,22 +1168,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-26T22:37:00Z",
-   "dir": 288,
-   "avg": 29.6,
-   "gust": 31.5,
-   "min": null,
-   "temp": null
-  },
-  {
-   "t": "2026-12-26T22:43:00Z",
-   "dir": 286,
-   "avg": 25.9,
-   "gust": 29.6,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-26T22:49:00Z",
    "dir": 278,
    "avg": 29.6,
@@ -1864,14 +1832,6 @@
    "temp": null
   },
   {
-   "t": "2026-12-27T07:29:00Z",
-   "dir": 289,
-   "avg": 25.9,
-   "gust": 29.6,
-   "min": null,
-   "temp": null
-  },
-  {
    "t": "2026-12-27T07:35:00Z",
    "dir": 288,
    "avg": 25.9,
@@ -2107,6 +2067,38 @@
    "t": "2026-12-27T10:25:00Z",
    "dir": 280,
    "avg": 31.5,
+   "gust": 33.3,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-27T10:29:00Z",
+   "dir": 288,
+   "avg": 31.5,
+   "gust": 35.2,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-27T10:35:00Z",
+   "dir": 288,
+   "avg": 31.5,
+   "gust": 35.2,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-27T10:41:00Z",
+   "dir": 286,
+   "avg": 29.6,
+   "gust": 33.3,
+   "min": null,
+   "temp": null
+  },
+  {
+   "t": "2026-12-27T10:47:00Z",
+   "dir": 283,
+   "avg": 29.6,
    "gust": 33.3,
    "min": null,
    "temp": null

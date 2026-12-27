@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -60,18 +61,27 @@ COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
 # qu'on vient de nous fermer.
 
 REFUSAL_CODES = (401, 403, 429)
-MUTE_AFTER_REFUSAL = 600     # on laisse la source respirer avant de réessayer
+MUTE_AFTER_REFUSAL = 600     # on laisse la source respirer avant de réessayer…
+MUTE_MAX = 3600              # …de plus en plus longtemps si elle persiste
+# Jamais deux appels coup sur coup. Le 27/12/2026, une vingtaine de lectures
+# parties ensemble pour garnir la carte ont suffi à nous faire refuser, après
+# des semaines à plusieurs milliers d'appels par jour, mais espacés.
+MIN_GAP = 1.5
 STATION_TTL = 24 * 3600      # nom, position, altitude : ça ne bouge pas
 
-_refusal: dict = {"message": None, "since": None, "count": 0, "muted_until": 0.0}
+_calls: dict = {"day": None, "count": 0, "last": 0.0}
+_gate = threading.Lock()
+_refusal: dict = {"message": None, "since": None, "count": 0, "muted_until": 0.0,
+                 "streak": 0}
 _station_cache: dict = {}
 
 
 def status() -> dict:
     """État de la source, tel que /api/health doit pouvoir le montrer."""
     if not _refusal["message"]:
-        return {"ok": True}
+        return {"ok": True, "calls_today": _calls["count"]}
     return {"ok": False,
+            "calls_today": _calls["count"],
             "message": _refusal["message"],
             "since": _refusal["since"],
             "count": _refusal["count"],
@@ -91,8 +101,10 @@ def _note(exc: Exception, what: str):
     _refusal["count"] = 1 if first else _refusal["count"] + 1
     if first:
         _refusal["since"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    if refused:
-        _refusal["muted_until"] = time.time() + MUTE_AFTER_REFUSAL
+    if refused and time.time() >= _refusal["muted_until"]:
+        pause = min(MUTE_MAX, MUTE_AFTER_REFUSAL * 2 ** _refusal["streak"])
+        _refusal["streak"] += 1
+        _refusal["muted_until"] = time.time() + pause
     # Bruyant la première fois, discret ensuite : le journal doit porter le
     # diagnostic sans se remplir d'une ligne toutes les 25 secondes.
     (log.warning if first else log.debug)(
@@ -103,10 +115,21 @@ def _note(exc: Exception, what: str):
 def _clear():
     if _refusal["message"]:
         log.warning("windguru répond de nouveau (après %d refus)", _refusal["count"])
-    _refusal.update(message=None, since=None, count=0, muted_until=0.0)
+    _refusal.update(message=None, since=None, count=0, muted_until=0.0, streak=0)
 
 
-def _get(params: str, timeout: int = 25):
+def _get(params: str, timeout: int = 12):
+    # Le volume d'appels est ce qui nous a valu le refus de septembre : on le
+    # compte, pour le voir monter avant la source.
+    today = datetime.now(timezone.utc).date().isoformat()
+    if _calls["day"] != today:
+        _calls.update(day=today, count=0)
+    with _gate:
+        time.sleep(max(0.0, _calls["last"] + MIN_GAP - time.time()))
+        if not available():      # refusés pendant qu'on attendait notre tour
+            raise RuntimeError("source en pause après un refus")
+        _calls["last"] = time.time()
+        _calls["count"] += 1
     with urlopen(Request(f"{BASE}?{params}", headers=HEADERS), timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
@@ -175,20 +198,29 @@ def _reading(avg, mx, mn, direction, temp, stamp: float, pressure=None) -> dict:
     }
 
 
-def latest(station_id: int) -> dict | None:
+def read(station_id: int) -> tuple[bool, dict | None]:
+    """(la source a répondu, relevé).
+
+    Les deux cas « pas de relevé » ne se valent pas : une station qui n'a rien à
+    dire est muette, une source injoignable ne nous apprend rien sur elle.
+    """
     if not available():
-        return None
+        return False, None
     try:
         d = _get(f"q=station_data_current&id_station={station_id}")
         _clear()
     except Exception as exc:
         _note(exc, f"le relevé de la station {station_id}")
-        return None
+        return False, None
     if not isinstance(d, dict) or d.get("wind_avg") is None:
-        return None
-    return _reading(d.get("wind_avg"), d.get("wind_max"), d.get("wind_min"),
-                    d.get("wind_direction"), d.get("temperature"),
-                    d.get("unixtime") or time.time(), pressure=d.get("mslp"))
+        return True, None
+    return True, _reading(d.get("wind_avg"), d.get("wind_max"), d.get("wind_min"),
+                          d.get("wind_direction"), d.get("temperature"),
+                          d.get("unixtime") or time.time(), pressure=d.get("mslp"))
+
+
+def latest(station_id: int) -> dict | None:
+    return read(station_id)[1]
 
 
 def history(station_id: int, hours: int = 48) -> list[dict]:

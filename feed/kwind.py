@@ -145,12 +145,21 @@ def station(code: str) -> dict | None:
     return _as_station(data)
 
 
-def latest(code: str) -> dict | None:
+def read(code: str) -> tuple[bool, dict | None, dict | None]:
+    """(la source a répondu, fiche, relevé), en un seul appel.
+
+    La même réponse porte les deux : les demander séparément ouvrait deux
+    WebSocket par lecture.
+    """
     data = _query("station", {"where": {"_id": code}})
-    if not isinstance(data, dict):
-        return None
+    if not isinstance(data, dict) or not data.get("_id"):
+        return False, None, None
     wind = data.get("lastWindData")
-    return _reading(wind, wind.get("timestamp")) if wind else None
+    return True, _as_station(data), _reading(wind, wind.get("timestamp")) if wind else None
+
+
+def latest(code: str) -> dict | None:
+    return read(code)[2]
 
 
 def history(code: str, hours: int = 24) -> list[dict]:

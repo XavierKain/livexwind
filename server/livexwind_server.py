@@ -5,14 +5,16 @@ LiveXWind — API d'enregistrement + pousseur APNs.
 Un seul processus, deux fils :
   • une API Flask (port 7110) où l'app iOS enregistre ses tokens push, ses seuils
     et la liste des balises qu'elle suit ;
-  • une boucle qui relève ces balises et, dès qu'un nouveau relevé tombe sur la
-    balise sélectionnée, pousse
-    - une mise à jour de l'activité en direct (APNs push-type "liveactivity"),
-    - un push-to-start si l'activité est morte (iOS la coupe au bout de 8 h),
+  • une boucle qui relève ces balises et pousse, à chaque nouveau relevé,
+    - une mise à jour de l'activité en direct, pour le spot **sur lequel elle a
+      été lancée** et lui seul (APNs push-type "liveactivity"),
+    - un push-to-start quand iOS s'apprête à couper cette activité (8 h),
     - une notification d'alerte si un seuil vient d'être franchi.
 
-Toutes les balises suivies sont relevées, pour que changer de spot dans l'app
-affiche une courbe déjà remplie ; seule la balise sélectionnée déclenche des push.
+Trois notions à ne pas confondre : la balise *affichée* dans l'app (relevée de
+près, reprise par la montre), celle de l'*activité en direct* (choisie à la main,
+elle ne bouge pas quand on consulte un autre spot), et celles qui portent une
+*alerte*.
 
 Le téléphone joint ce serveur via Tailscale (http://100.117.213.59:7110).
 
@@ -33,10 +35,13 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import re
 import subprocess
 import sys
 import threading
 import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,6 +59,9 @@ import kwind  # noqa: E402  (source kwind.app, WebSocket)
 import ffvl_index  # noqa: E402  (catalogue géolocalisé des balises FFVL)
 from cadence import observed_period, silence_after, thin_history, worst_gap  # noqa: E402
 import duplicates  # noqa: E402  (fiches partageant un capteur physique)
+import activity  # noqa: E402  (vie de l'activité en direct)
+import freshness  # noqa: E402  (en direct, à relire, hors ligne)
+import schedule  # noqa: E402  (quand relire une balise)
 
 PORT = 7110
 HOME = Path.home()
@@ -67,17 +75,10 @@ JWT_TTL = 40 * 60
 DEFAULT_BALISE = {"id": 64, "code": "64", "name": "Pyla Pilat", "altitude": 55, "provider": "ffvl"}
 PROVIDERS = ("ffvl", "wm", "wg", "mc", "kw")
 BACKFILL_MIN_POINTS = 20
-POLL_INTERVAL = 30              # repli quand la cadence d'une balise est inconnue
-MAX_PERIOD = 2400
-CATCH_UP = 8                    # marge après l'heure attendue du prochain relevé
-# Guet rapide sur la balise affichée quand la source est une API JSON bon marché.
-# balisemeteo demande deux requêtes HTML par lecture et publie de toute façon
-# toutes les 10 min : là, on programme le réveil au lieu de guetter.
-FAST_WATCH = {"wm": 25, "wg": 25, "kw": 25}
-ALERT_INTERVAL = 120            # balise non affichée mais sous surveillance d'alerte
-SECONDARY_INTERVAL = 5 * 60     # les autres balises suivies, moins souvent
-ACTIVITY_MAX_AGE = 7.5 * 3600   # iOS coupe l'activité à 8 h → on la relance avant
-START_COOLDOWN = 3600
+MAX_SLEEP = 60                  # la boucle ne dort jamais plus longtemps
+VIEWED_FOR = 10 * 60            # l'app a lu le serveur il y a moins de ça : on la regarde
+REFRESH_WORKERS = 4
+CATALOGS_INTERVAL = 3600
 PAGES_CLONE = DATA_DIR / "livexwind-pages"
 PAGES_REMOTE = "https://github.com/XavierKain/livexwind.git"
 PAGES_INTERVAL = 20 * 60        # on regroupe deux relevés par commit
@@ -97,6 +98,15 @@ _jwt_cache = {"token": None, "ts": 0.0}
 # Battement de la boucle de relève : c'est le seul moyen de distinguer
 # « serveur debout » de « serveur qui relève encore ».
 _pusher_beat = {"at": 0.0}
+# Réveille la boucle sans attendre la fin de sa sieste : changer de spot ou
+# lancer une activité doit se voir tout de suite.
+_wake = threading.Event()
+# Dernière lecture de l'app, dernière relève de chaque balise.
+_viewed = {"at": 0.0}
+_polled: dict = {}
+_refresh_locks: dict = defaultdict(threading.Lock)
+_refresh_pool = ThreadPoolExecutor(max_workers=REFRESH_WORKERS, thread_name_prefix="releve")
+_map_pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="carte")
 
 
 # --------------------------------------------------------------------------- io
@@ -112,6 +122,14 @@ def save_json(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    tmp.replace(path)
+
+
+def write_atomic(path: Path, text: str):
+    """Écrit d'un bloc. nginx sert ces fichiers pendant qu'on les réécrit : sans
+    ce détour, un téléphone pouvait en lire une moitié et la jeter."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
     tmp.replace(path)
 
 
@@ -204,15 +222,29 @@ def secondary_wind(key: str) -> dict | None:
     reading = feed.get("current") or {}
     if reading.get("avg") is None and reading.get("gust") is None:
         return None
-    period = feed.get("period") or 600
-    age = time.time() - iso_to_epoch(reading.get("t"))
     return {
         "name": (feed.get("balise") or {}).get("name") or code,
         "averageKmh": reading.get("avg") or 0.0,
         "gustKmh": reading.get("gust") or 0.0,
         "directionDegrees": reading.get("dir") or 0,
-        "isOffline": age > period * 2 + 60,
+        "isOffline": feed_freshness(feed) == freshness.OFFLINE,
     }
+
+
+def observed_at(feed: dict) -> float | None:
+    """Dernière lecture réussie de la source, qu'elle ait rapporté du neuf ou non."""
+    stamp = feed.get("checkedAt") or feed.get("generatedAt")
+    return iso_to_epoch(stamp) if stamp else None
+
+
+def reading_at(feed: dict) -> float | None:
+    stamp = (feed.get("current") or {}).get("t")
+    return iso_to_epoch(stamp) if stamp else None
+
+
+def feed_freshness(feed: dict) -> str:
+    return freshness.judge(reading_at(feed), observed_at(feed),
+                           freshness.silence_limit(feed), time.time())
 
 
 def content_state(reading: dict, trend: list, unit: str, secondaries: list | None = None) -> dict:
@@ -239,12 +271,21 @@ def update_payload(state: dict, stale_epoch: float) -> dict:
                     "relevance-score": 100}}
 
 
-def start_payload(state: dict, balise_name: str, balise_id: int, stale_epoch: float) -> dict:
+def end_payload(state: dict) -> dict:
+    """Ferme une activité, et la retire aussitôt de l'écran verrouillé."""
+    now = int(time.time())
+    return {"aps": {"timestamp": now, "event": "end",
+                    "content-state": state, "dismissal-date": now}}
+
+
+def start_payload(state: dict, balise_name: str, balise_id: int, key: str,
+                  stale_epoch: float) -> dict:
     # Pas de bloc "alert" : l'activité doit apparaître sans bannière de notification.
     return {"aps": {"timestamp": int(time.time()),
                     "event": "start",
                     "attributes-type": "WindActivityAttributes",
-                    "attributes": {"baliseName": balise_name, "baliseID": balise_id},
+                    "attributes": {"baliseName": balise_name, "baliseID": balise_id,
+                                   "baliseKey": key},
                     "content-state": state,
                     "stale-date": int(stale_epoch),
                     "relevance-score": 100}}
@@ -262,33 +303,38 @@ def tokens() -> dict:
     return load_json(TOKENS_PATH, {"update": [], "start": [], "device": [], "prefs": {}})
 
 
-def activity_tokens() -> list:
-    """Tokens d'activité en direct, chacun lié à la balise pour laquelle
-    l'activité a été lancée.
+def activity_tokens(key: str) -> list:
+    """Jetons de l'activité lancée pour cette balise.
 
-    Une activité affiche un titre figé — celui de la balise de départ. Pousser
-    n'importe quel relevé dedans affichait donc le vent d'un spot sous le nom
-    d'un autre. Les anciens tokens, enregistrés avant ce lien, n'ont pas de
-    balise : ils ne reçoivent que la balise affichée.
+    Une activité affiche un titre figé, celui de sa balise. Un jeton sans balise
+    ne dit pas où pousser : il ne reçoit rien.
     """
-    out = []
-    for entry in tokens().get("update", []):
-        if isinstance(entry, str):
-            out.append({"token": entry, "balise": None, "secondaries": []})
-        elif isinstance(entry, dict) and entry.get("token"):
-            out.append({"token": entry["token"], "balise": entry.get("balise"),
-                        "secondaries": entry.get("secondaries") or []})
-    return out
+    return [e for e in tokens().get("update", [])
+            if isinstance(e, dict) and e.get("token") and e.get("balise") == key]
 
 
-def put_activity_token(token: str, balise: str | None, secondaries: list | None = None):
+def current_activity() -> dict | None:
+    return tokens().get("prefs", {}).get("activity")
+
+
+def set_activity(value: dict | None):
     with _lock:
         data = tokens()
+        data.setdefault("prefs", {})["activity"] = value
+        save_json(TOKENS_PATH, data)
+
+
+def register_activity(token: str, balise: str, secondaries: list, activity_id: str | None):
+    """Une seule activité vit à la fois : les jetons des spots précédents partent."""
+    with _lock:
+        data = tokens()
+        prefs = data.setdefault("prefs", {})
+        prefs["activity"] = activity.registered(prefs.get("activity"), balise, secondaries,
+                                                activity_id, time.time())
         kept = [e for e in data.get("update", [])
-                if not (e == token or (isinstance(e, dict) and e.get("token") == token))]
-        kept.append({"token": token, "balise": balise,
-                     "secondaries": list(secondaries or [])[:2]})
-        data["update"] = kept[-5:]
+                if isinstance(e, dict) and e.get("balise") == balise and e.get("token") != token]
+        kept.append({"token": token, "balise": balise})
+        data["update"] = kept[-3:]
         save_json(TOKENS_PATH, data)
 
 
@@ -367,6 +413,7 @@ def health():
                     "tokens": {k: len(v) for k, v in data.items() if isinstance(v, list)},
                     "balises": [b["id"] for b in balises],
                     "selected": selected,
+                    "activity": current_activity(),
                     "last_reading": state.get("last_reading"),
                     "last_push": state.get("last_push"),
                     "pusher_age": round(time.time() - _pusher_beat["at"], 1)
@@ -390,7 +437,54 @@ def wind():
     if provider not in PROVIDERS:
         match = next((b for b in tracked if balise_code(b) == code), None) or {}
         provider = match.get("provider", "ffvl")
-    return jsonify(load_json(feed_path(code, provider), {"error": "pas encore de relevé"}))
+    if not re.fullmatch(r"[A-Za-z0-9]{1,40}", code):
+        return jsonify({"error": "code invalide"}), 400
+
+    _viewed["at"] = time.time()
+    balise = next((b for b in tracked if balise_code(b) == code
+                   and b.get("provider") == provider), None)
+    # Une balise qu'on ne suit pas se lit aussi : c'est sa page, ouverte depuis
+    # la carte. KWind n'a pas d'autre chemin que celui-ci jusqu'au téléphone.
+    balise = balise or {"id": handle_for(code), "code": code, "provider": provider}
+    return jsonify(refresh_on_demand(balise) or {"error": "pas encore de relevé"})
+
+
+def handle_for(code: str) -> int:
+    """Identifiant numérique dérivé du code : même calcul que `Balise.handle` côté Swift."""
+    if code.isdigit():
+        return int(code)
+    if len(code) <= 8:
+        return int(code, 36)
+    value = 2_166_136_261
+    for byte in code.encode():
+        value = ((value ^ byte) * 16_777_619) & 0xFFFFFFFF
+    return value
+
+
+def refresh_on_demand(balise: dict) -> dict | None:
+    """Relit la balise si un nouveau relevé est attendu, sinon rend sa copie.
+
+    La boucle ne relit les spots non affichés que toutes les 5 à 10 minutes. En
+    ouvrir un montrait donc un vent déjà vieux, le temps que quelqu'un y retourne.
+    """
+    key = balise_key(balise)
+    feed = cached_feed(balise.get("provider", "ffvl"), balise_code(balise))
+    polled = max(_polled.get(key, 0), observed_at(feed) or 0)
+    if schedule.is_due_on_demand(balise.get("provider", "ffvl"), feed.get("period") or 600,
+                                 reading_at(feed), polled, time.time()):
+        fresh = refresh_feed(balise)
+        if fresh:
+            publish_feed(key, fresh)
+            return fresh
+    return feed or None
+
+
+@app.route("/api/overview")
+def overview():
+    """Tous les spots suivis en une seule réponse : la liste « Mes spots »."""
+    _viewed["at"] = time.time()
+    tracked, _ = tracked_balises()
+    return jsonify(overview_payload(tracked))
 
 
 def catalog_for(provider: str) -> list:
@@ -403,6 +497,8 @@ def catalog_for(provider: str) -> list:
         return meteocat.stations()
     if provider == "kw":
         return kwind.stations()
+    if provider == "wm":
+        return windmorbihan.sensors()
     return []
 
 
@@ -483,41 +579,70 @@ def sensors():
     return jsonify(payload)
 
 
-_map_live: dict = {"data": {}, "ts": 0.0}
+# Relevés groupés, chaque source avec sa propre heure : un échec chez l'une ne
+# doit pas faire passer les siens pour relus à l'instant.
+_bulk: dict = {"kw": {"data": {}, "ts": 0.0, "tried": 0.0},
+               "wm": {"data": {}, "ts": 0.0, "tried": 0.0}}
+_bulk_lock = threading.Lock()
 # Empreintes des capteurs (brut, température, pression), remplies au passage des
 # relevés groupés : c'est ce qui permet de reconnaître deux fiches d'un même
 # anémomètre.
 _map_prints: dict = {}
-MAP_LIVE_TTL = 90
-MAP_FETCH_LIMIT = 20        # requêtes unitaires acceptées par appel
+MAP_LIVE_TTL = 60
+# Lectures à l'unité, pour les sources sans relevé groupé. Gardées en mémoire et
+# remplies en tâche de fond : la carte répond vite, et la complète au passage
+# suivant. Clé → (heure de lecture, relevé ou None si la station ne dit rien).
+_single: dict = {}
+_single_pending: set = set()
+SINGLE_TTL = {"wg": 15 * 60, "ffvl": 10 * 60}
+SINGLE_BUDGET = {"wg": 5, "ffvl": 5}    # lectures lancées par appel, au plus
+MAP_WG_DAILY = 2500                     # au-delà, windguru est réservé aux spots suivis
+MAP_WAIT = 3.5                          # secondes laissées à ces lectures
+FORGET_AFTER = 6 * 3600                 # au-delà, un flux oublié n'apprend rien
 
 
 def live_snapshot() -> dict:
-    """Relevés du moment, par clé de balise, pour les sources qui les livrent en bloc.
-
-    KWind et Wind Morbihan renvoient l'ensemble de leurs stations en un appel :
-    c'est gratuit pour la carte. Les autres sources demandent une requête par
-    station, on les complète au coup par coup et sous plafond.
-    """
-    if time.time() - _map_live["ts"] < MAP_LIVE_TTL:
-        return _map_live["data"]
-
-    readings = {}
-    try:
-        for code, entry in kwind.live_all_detailed().items():
-            readings[f"kw-{code}"] = entry["reading"]
+    """{clé: (heure de lecture, relevé)} pour les sources qui livrent tout d'un bloc."""
+    def read_kw():
+        found = kwind.live_all_detailed()
+        for code, entry in found.items():
             _map_prints[f"kw-{code}"] = entry["fingerprint"]
-    except Exception as exc:
-        log.warning("relevés groupés kw indisponibles : %s", exc)
+        return {code: entry["reading"] for code, entry in found.items()}
 
+    with _bulk_lock:
+        for provider, reader in (("kw", read_kw), ("wm", windmorbihan.live_all)):
+            slot = _bulk[provider]
+            if time.time() - slot["tried"] < MAP_LIVE_TTL:
+                continue
+            slot["tried"] = time.time()
+            try:
+                found = reader()
+            except Exception as exc:
+                log.warning("relevés groupés %s indisponibles : %s", provider, exc)
+                continue
+            if found:
+                slot.update(data=found, ts=time.time())
+        return {f"{provider}-{code}": (slot["ts"], reading)
+                for provider, slot in _bulk.items()
+                for code, reading in slot["data"].items()}
+
+
+def read_single(provider: str, code: str):
+    """Lit une station pour la carte, hors de la requête qui l'a demandée."""
+    key = f"{provider}-{code}"
     try:
-        for code, reading in windmorbihan.live_all().items():
-            readings[f"wm-{code}"] = reading
+        if provider == "wg":
+            answered, reading = windguru.read(int(code))
+        else:
+            parsed = scrape.parse(scrape.fetch(int(code)), int(code))["reading"]
+            answered = not parsed["stale"]
+            reading = parsed if parsed.get("t") and parsed.get("avg") is not None else None
+        if answered:
+            _single[key] = (time.time(), reading)
     except Exception as exc:
-        log.warning("relevés groupés wm indisponibles : %s", exc)
-
-    _map_live.update(data=readings, ts=time.time())
-    return readings
+        log.debug("carte : %s illisible (%s)", key, exc)
+    finally:
+        _single_pending.discard(key)
 
 
 def cached_feed(provider: str, code: str) -> dict:
@@ -541,7 +666,7 @@ def map_stations():
     limit_per_source = int(request.args.get("limit", 40))
 
     stations = []
-    for provider in ("ffvl", "wg", "kw", "mc"):
+    for provider in PROVIDERS:
         try:
             hits = nearby_in(catalog_for(provider), lat, lon, radius_km=radius, limit=limit_per_source)
         except Exception as exc:
@@ -556,42 +681,59 @@ def map_stations():
 
     stations.sort(key=lambda s: s["km"])
 
-    # On habille les balises de leur vent du moment : en bloc quand la source le
-    # permet, depuis les flux déjà suivis sinon, et enfin par quelques requêtes
-    # unitaires — plafonnées, pour ne pas transformer un déplacement de carte en
-    # rafale de requêtes chez les sources.
+    # On habille les balises de leur vent du moment : la lecture la plus récente
+    # entre le relevé groupé, le flux des balises suivies et les lectures à
+    # l'unité. Celles-ci sont plafonnées, pour ne pas transformer un déplacement
+    # de carte en rafale de requêtes chez les sources.
+    _viewed["at"] = time.time()
     bulk = live_snapshot()
-    bulk_polled = iso_stamp(_map_live["ts"])
-    budget = MAP_FETCH_LIMIT
+    budget = dict(SINGLE_BUDGET)
+    source = windguru.status()
+    if not source["ok"] or source["calls_today"] > MAP_WG_DAILY:
+        budget["wg"] = 0
+    jobs = []
+    for station in stations:
+        provider, code = station["provider"], station["code"]
+        key = f"{provider}-{code}"
+        if provider not in budget or key in _single_pending or budget[provider] <= 0:
+            continue
+        feed_seen = observed_at(cached_feed(provider, code)) or 0
+        seen = max(feed_seen, (_single.get(key) or (0, None))[0])
+        if time.time() - seen < SINGLE_TTL[provider]:
+            continue
+        budget[provider] -= 1
+        _single_pending.add(key)
+        jobs.append(_map_pool.submit(read_single, provider, code))
+    if jobs:
+        wait(jobs, timeout=MAP_WAIT)
+
     for station in stations:
         key = f"{station['provider']}-{station['code']}"
         feed = cached_feed(station["provider"], station["code"])
-        reading, polled = bulk.get(key), bulk_polled
-        if reading is None:
-            reading = feed.get("current")
-            polled = feed.get("checkedAt") or feed.get("generatedAt")
-        if reading is None and budget > 0 and station["provider"] == "wg":
-            try:
-                reading, polled = windguru.latest(int(station["code"])), iso_stamp()
-                budget -= 1
-            except Exception:
-                reading = None
-        if reading:
-            station["current"] = {"avg": reading.get("avg"), "gust": reading.get("gust"),
-                                  "dir": reading.get("dir"), "t": reading.get("t"),
-                                  "temp": reading.get("temp"), "pressure": reading.get("pressure")}
-            # Quand on a obtenu ce relevé. Une balise que le serveur ne relit
-            # que toutes les 5 min paraissait muette au bout de 3 : l'app
-            # comparait l'âge du relevé à la cadence de la *station*, alors
-            # qu'il est d'abord borné par la nôtre.
-            station["polled"] = polled or iso_stamp()
-            # La cadence mesurée, quand on suit déjà la balise : sans elle, l'app
-            # doit deviner, et une station Windguru qui publie aux 10 min était
-            # grisée à tort au bout de 3.
-            if feed.get("period"):
-                station["period"] = feed["period"]
-            if feed.get("silence"):
-                station["silence"] = feed["silence"]
+        sightings = [bulk.get(key), _single.get(key)]
+        if feed:
+            sightings.append((observed_at(feed) or 0, feed.get("current")))
+        sightings = [(seen, r) for seen, r in filter(None, sightings)
+                     if time.time() - seen < FORGET_AFTER]
+        if not sightings:
+            continue            # jamais lue : la carte le dit, sans parler de panne
+
+        # « polled » sans « current » : on a regardé, la station ne dit rien.
+        station["polled"] = iso_stamp(max(seen for seen, _ in sightings))
+        readings = [r for _, r in sightings if r and r.get("t")]
+        if not readings:
+            continue
+        reading = max(readings, key=lambda r: iso_to_epoch(r["t"]))
+        station["current"] = {"avg": reading.get("avg"), "gust": reading.get("gust"),
+                              "dir": reading.get("dir"), "t": reading.get("t"),
+                              "temp": reading.get("temp"), "pressure": reading.get("pressure")}
+        # La cadence mesurée, quand on suit déjà la balise : sans elle, l'app
+        # doit deviner, et une station Windguru qui publie aux 10 min était
+        # grisée à tort au bout de 3.
+        if feed.get("period"):
+            station["period"] = feed["period"]
+        if feed.get("silence"):
+            station["silence"] = feed["silence"]
 
     # Plusieurs fiches décrivent parfois le même anémomètre — vu à Tarifa, où
     # quatre balises de deux réseaux publient la mesure d'un unique capteur avec
@@ -628,7 +770,8 @@ def map_stations():
         if print_.get("offset") is not None:
             station["offset"] = print_["offset"]
 
-    return jsonify({"stations": stations, "radius": radius})
+    # Des lectures encore en route : l'app sait qu'il vaut la peine de redemander.
+    return jsonify({"stations": stations, "radius": radius, "pending": len(_single_pending)})
 
 
 @app.route("/api/balises", methods=["GET", "POST"])
@@ -663,6 +806,7 @@ def balises():
     # Republié tout de suite : l'Apple Watch lit ce pointeur pour savoir quel
     # spot afficher, et la boucle de relevés peut dormir plusieurs minutes.
     publish_pointer()
+    _wake.set()
     log.info("balises suivies : %s (sélectionnée %s)",
              [b["id"] for b in cleaned], body.get("selected"))
     return jsonify({"ok": True})
@@ -677,10 +821,13 @@ def la_register():
         return jsonify({"error": "token ou kind invalide"}), 400
 
     if kind == "update":
-        put_activity_token(token, body.get("balise"), body.get("secondaries"))
-        log.info("token activité enregistré (%s… → %s, secondaires %s)",
-                 token[:8], body.get("balise") or "balise affichée",
-                 body.get("secondaries") or "aucune")
+        balise = body.get("balise")
+        if not balise:
+            return jsonify({"error": "balise manquante"}), 400
+        register_activity(token, balise, body.get("secondaries") or [], body.get("activity"))
+        _wake.set()
+        log.info("activité en direct sur %s (jeton %s…, appoints %s)",
+                 balise, token[:8], body.get("secondaries") or "aucun")
     else:
         put_token(kind, token)
         log.info("token %s enregistré (%s…)", kind, token[:8])
@@ -691,11 +838,13 @@ def la_register():
 
 @app.route("/api/live-activity/stop", methods=["POST"])
 def la_stop():
+    """Arrêt demandé : plus de jeton, et surtout plus de relance."""
     with _lock:
         data = tokens()
         data["update"] = []
+        data.setdefault("prefs", {})["activity"] = None
         save_json(TOKENS_PATH, data)
-    log.info("activité arrêtée côté app — tokens update purgés")
+    log.info("activité en direct arrêtée depuis l'app")
     return jsonify({"ok": True})
 
 
@@ -736,7 +885,8 @@ def alerts():
 @app.route("/")
 def index():
     return jsonify({"service": "livexwind", "port": PORT,
-                    "endpoints": ["/api/health", "/api/wind?balise=<id>", "/api/balises",
+                    "endpoints": ["/api/health", "/api/wind?balise=<id>", "/api/overview",
+                                  "/api/map", "/api/balises",
                                   "/api/live-activity/register", "/api/live-activity/stop",
                                   "/api/device/register", "/api/alerts"]})
 
@@ -754,25 +904,38 @@ def refresh_feed(balise: dict) -> dict | None:
     dernière fois, et qu'a-t-on vu ?
     """
     provider = balise.get("provider", "ffvl")
+    key = balise_key(balise)
     path = feed_path(balise_code(balise), provider)
-    before = load_json(path, {}).get("generatedAt")
+    readers = {"wm": _refresh_wm, "wg": _refresh_wg, "mc": _refresh_mc, "kw": _refresh_kw}
+    asked = time.time()
 
-    if provider == "wm":
-        feed = _refresh_wm(balise)
-    elif provider == "wg":
-        feed = _refresh_wg(balise)
-    elif provider == "mc":
-        feed = _refresh_mc(balise)
-    elif provider == "kw":
-        feed = _refresh_kw(balise)
-    else:
-        feed = _refresh_ffvl(balise)
+    # La boucle et l'app peuvent demander la même balise au même instant : la
+    # seconde attend la réponse de la première au lieu de reposer la question.
+    with _refresh_locks[key]:
+        stored = load_json(path, {})
+        if _polled.get(key, 0) >= asked:
+            return stored or None
+        try:
+            feed = readers.get(provider, _refresh_ffvl)(balise)
+        except SourceDown as exc:
+            log.debug("balise %s : source injoignable (%s)", key, exc)
+            feed = None
+        finally:
+            _polled[key] = time.time()
 
-    # `generatedAt` inchangé : la source n'a rien donné de neuf à stocker.
-    if feed and feed.get("generatedAt") == before:
-        feed = {**feed, "checkedAt": iso_stamp()}
-        save_json(path, feed)
-    return feed
+        # Source injoignable : on n'a rien vu, donc on ne date rien. Noter une
+        # lecture ici faisait déclarer « hors ligne » une balise bien vivante.
+        if not feed:
+            return None
+        # `generatedAt` inchangé : elle a répondu, sans rien de neuf à stocker.
+        if feed.get("generatedAt") == stored.get("generatedAt"):
+            feed = {**feed, "checkedAt": iso_stamp()}
+            save_json(path, feed)
+        return feed
+
+
+class SourceDown(Exception):
+    """La source n'a pas répondu : cela ne dit rien de la balise."""
 
 
 def _refresh_ffvl(balise: dict) -> dict | None:
@@ -785,14 +948,14 @@ def _refresh_ffvl(balise: dict) -> dict | None:
             parsed = scrape.parse(scrape.fetch(balise_id), balise_id)
         except Exception as exc:
             log.warning("balise %s : scraping impossible (%s)", balise_id, exc)
-            return None
+            raise SourceDown(str(exc)) from exc
         if not parsed["reading"]["stale"]:
             break
         log.info("balise %s : page masquée par le site — nouvel essai", balise_id)
         time.sleep(4)
 
     if parsed["reading"]["stale"]:
-        return load_json(path, None)
+        raise SourceDown("page masquée")
 
     return _store_feed(path, parsed["balise"], parsed["reading"])
 
@@ -807,7 +970,7 @@ def _refresh_wm(balise: dict) -> dict | None:
         info = windmorbihan.balise_info(balise_id)
     except Exception as exc:
         log.warning("balise wm %s : relevé indisponible (%s)", balise_id, exc)
-        return None
+        raise SourceDown(str(exc)) from exc
 
     if not reading or not info:
         return load_json(path, None)
@@ -823,8 +986,10 @@ def _refresh_wg(balise: dict) -> dict | None:
     et après une coupure de relève."""
     balise_id = int(balise_code(balise))
     path = feed_path(balise_id, "wg")
-    reading = windguru.latest(balise_id)
-    info = windguru.station(balise_id)
+    answered, reading = windguru.read(balise_id)
+    if not answered:
+        raise SourceDown(windguru.status().get("message") or "windguru")
+    info = windguru.station(balise_id) if reading else None
     if not reading or not info:
         return load_json(path, None)
 
@@ -839,9 +1004,9 @@ def _refresh_mc(balise: dict) -> dict | None:
     code = balise_code(balise)
     path = feed_path(code, "mc")
     reading = meteocat.latest(code)
-    info = meteocat.station(code)
+    info = meteocat.station(code) if reading else None
     if not reading or not info:
-        return load_json(path, None)
+        raise SourceDown("meteo.cat")
 
     old = with_backfill(path, load_json(path, {}),
                         lambda: meteocat.history(code), f"mc {code}")
@@ -854,9 +1019,10 @@ def _refresh_kw(balise: dict) -> dict | None:
     """kwind.app : relevé pris par WebSocket, en nœuds et déjà étalonné."""
     code = balise_code(balise)
     path = feed_path(code, "kw")
-    reading = kwind.latest(code)
-    info = kwind.station(code)
-    if not reading or not info:
+    answered, info, reading = kwind.read(code)
+    if not answered:
+        raise SourceDown("kwind")
+    if not reading:
         return load_json(path, None)
 
     old = with_backfill(path, load_json(path, {}),
@@ -907,6 +1073,11 @@ def with_backfill(path: Path, old: dict, fetch, label: str) -> dict:
 
 def _store_feed(path: Path, info: dict, reading: dict, previous: dict | None = None) -> dict:
     old = previous if previous is not None else load_json(path, {})
+    # Même relevé qu'à la lecture précédente : le flux garde sa date d'origine,
+    # et `checkedAt` dira qu'on est repassé.
+    if old.get("generatedAt") and (old.get("current") or {}).get("t") == reading.get("t") \
+            and len(old.get("history") or []) == len(load_json(path, {}).get("history") or []):
+        return old
     history = thin_history(scrape.merge_history(old.get("history", []), reading))
     payload = {"generatedAt": iso_stamp(),
                "balise": info,
@@ -995,66 +1166,73 @@ def evaluate_alert(reading: dict, settings: dict, unit: str, state: dict):
     return None, state
 
 
-def push_all(cfg: dict, feed: dict, balise: dict, state: dict, is_selected: bool = True) -> dict:
+def push_activity(cfg: dict, feed: dict, balise: dict, state: dict) -> dict:
+    """Pousse le relevé dans l'activité en direct, si elle porte sur cette balise."""
+    key = balise_key(balise)
+    pinned = current_activity()
+    if not activity.wanted(pinned, key):
+        return state
+
     data = tokens()
-    prefs = data.get("prefs", {})
-    unit = prefs.get("unit", "kmh")
+    unit = data.get("prefs", {}).get("unit", "kmh")
     reading = feed["current"]
     trend = [s["avg"] for s in feed.get("history", [])[-18:] if s.get("avg") is not None]
-    # Péremption alignée sur la cadence de la station : iOS grise alors l'activité
-    # de lui-même quand la balise se tait. Vingt-cinq minutes fixes laissaient
-    # une valeur morte à l'écran pour une station qui publie à la minute.
-    period = feed.get("period") or 600
-    stale = iso_to_epoch(reading.get("t")) + max(period * 2 + 60, 300)
+    # Péremption alignée sur le silence mesuré de la balise : iOS signale alors
+    # l'activité de lui-même quand plus rien n'arrive.
+    stale = iso_to_epoch(reading.get("t")) + max(freshness.silence_limit(feed), 300)
     name = feed["balise"].get("name") or balise.get("name") or "Balise"
+    extras = [w for w in (secondary_wind(k) for k in pinned.get("secondaries") or []) if w]
+    body = content_state(reading, trend, unit, secondaries=extras or None)
 
-    # 1. mise à jour des activités lancées pour *cette* balise
-    key = balise_key(balise)
-    body_state = content_state(reading, trend, unit)
-    delivered = 0
-    for entry in activity_tokens():
-        if entry["balise"] not in (None, key):
-            continue
-        if entry["balise"] is None and not is_selected:
-            continue          # token d'avant le lien : réservé à la balise affichée
+    if activity.should_relaunch(pinned, key, time.time(), state.get("last_start", 0)):
+        return relaunch_activity(cfg, data, body, name, balise, stale, state)
 
-        # Chaque activité porte ses propres balises d'appoint.
-        extras = [w for w in (secondary_wind(k) for k in entry["secondaries"]) if w]
-        state_for_token = content_state(reading, trend, unit, secondaries=extras or None)
-
+    for entry in activity_tokens(key):
         token = entry["token"]
-        code, text = apns_post(cfg, token, update_payload(state_for_token, stale),
+        code, text = apns_post(cfg, token, update_payload(body, stale),
                                "liveactivity", ".push-type.liveactivity")
         if code == 200:
-            delivered += 1
+            state["last_push"] = iso_stamp()
+            continue
+        log.warning("activité %s : jeton %s… refusé, %s %s", key, token[:8], code, text[:160])
+        if code in (400, 410):
+            drop_token("update", token)
+            after = activity.after_refusal(current_activity(), key,
+                                           len(activity_tokens(key)), time.time())
+            if after and after.get("ended"):
+                log.info("activité %s : fermée sur le téléphone, on n'y touche plus", key)
+            set_activity(after)
+    return state
+
+
+def relaunch_activity(cfg: dict, data: dict, body: dict, name: str, balise: dict,
+                      stale: float, state: dict) -> dict:
+    """Relaie une activité qu'iOS s'apprête à couper, puis retire l'ancienne.
+
+    Dans cet ordre : si la nouvelle est refusée, l'ancienne reste à l'écran.
+    """
+    key = balise_key(balise)
+    state["last_start"] = time.time()
+    started = False
+    for token in data.get("start", []):
+        code, text = apns_post(cfg, token,
+                               start_payload(body, name, balise["id"], key, stale),
+                               "liveactivity", ".push-type.liveactivity")
+        log.info("activité %s : relance %s… → %s", key, token[:8], code)
+        if code == 200:
+            started = True
         else:
-            log.warning("update %s… → %s %s", token[:8], code, text[:160])
+            log.warning("relance refusée : %s", text[:160])
             if code in (400, 410):
-                drop_token("update", token)
+                drop_token("start", token)
+    if not started:
+        return state
 
-    # 2. relance à distance quand plus aucune activité n'est vivante
-    started_at = state.get("activity_started_at", 0)
-    needs_start = is_selected and (delivered == 0 or (time.time() - started_at) > ACTIVITY_MAX_AGE)
-    if needs_start and (time.time() - state.get("last_start", 0)) > START_COOLDOWN:
-        for token in data.get("start", []):
-            code, text = apns_post(cfg, token,
-                                   start_payload(body_state, name, balise["id"], stale),
-                                   "liveactivity", ".push-type.liveactivity")
-            log.info("push-to-start %s… → %s", token[:8], code)
-            if code == 200:
-                state["last_start"] = time.time()
-                state["activity_started_at"] = time.time()
-            else:
-                log.warning("push-to-start refusé : %s", text[:160])
-                if code in (400, 410):
-                    drop_token("start", token)
-    elif delivered and not state.get("activity_started_at"):
-        state["activity_started_at"] = time.time()
-
-    state["last_push"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    state.setdefault("pushed", {})[key] = reading.get("t")
-    if is_selected:
-        state["pushed_reading"] = reading.get("t")
+    for entry in activity_tokens(key):
+        apns_post(cfg, entry["token"], end_payload(body),
+                  "liveactivity", ".push-type.liveactivity")
+        drop_token("update", entry["token"])
+    set_activity({**(current_activity() or {}), "started_at": time.time(), "id": None})
     return state
 
 
@@ -1097,9 +1275,56 @@ def publish_public(feeds: dict):
     """Écrit les flux dans la racine nginx — immédiat, sans commit."""
     try:
         write_feed_files(PUBLIC_DIR, feeds)
-        publish_catalogs()
+        if time.time() - _catalogs["at"] > CATALOGS_INTERVAL:
+            publish_catalogs()
+            _catalogs["at"] = time.time()
     except OSError as exc:
         log.warning("miroir public indisponible : %s", exc)
+
+
+_catalogs = {"at": 0.0}
+
+
+def publish_feed(key: str, feed: dict):
+    """Republie une seule balise, relue à la demande."""
+    try:
+        if (PUBLIC_DIR / f"balise-{key}.json").exists():
+            write_atomic(PUBLIC_DIR / f"balise-{key}.json",
+                         json.dumps(feed, ensure_ascii=False, separators=(",", ":")) + "\n")
+            tracked, _ = tracked_balises()
+            write_atomic(PUBLIC_DIR / "overview.json",
+                         json.dumps(overview_payload(tracked), ensure_ascii=False) + "\n")
+    except OSError as exc:
+        log.warning("miroir public indisponible : %s", exc)
+
+
+def overview_payload(balises: list, feeds: dict | None = None) -> dict:
+    """La liste des spots avec leur vent, et de quoi juger s'il vaut encore.
+
+    Un spot sans relevé y figure aussi : il disparaissait de la liste, ce qui
+    laissait croire qu'il n'était plus suivi.
+    """
+    spots = []
+    for balise in balises:
+        key = balise_key(balise)
+        feed = (feeds or {}).get(key) or cached_feed(balise.get("provider", "ffvl"),
+                                                     balise_code(balise))
+        info = feed.get("balise") or {}
+        spots.append({
+            "key": key,
+            "id": balise["id"],
+            "name": balise.get("name") or info.get("name"),
+            "provider": balise.get("provider", "ffvl"),
+            "code": balise_code(balise),
+            "altitude": info.get("altitude") or balise.get("altitude"),
+            "lat": info.get("lat"), "lon": info.get("lon"),
+            "current": feed.get("current"),
+            "period": feed.get("period"),
+            "silence": feed.get("silence"),
+            "generatedAt": feed.get("generatedAt"),
+            "checkedAt": feed.get("checkedAt"),
+        })
+    return {"publishedAt": iso_stamp(), "spots": spots}
 
 
 def publish_catalogs():
@@ -1125,7 +1350,7 @@ def publish_catalogs():
         target = PUBLIC_DIR / f"stations-{provider}.json"
         payload = json.dumps({"stations": stations}, ensure_ascii=False, separators=(",", ":"))
         if not target.exists() or target.stat().st_size != len(payload.encode()):
-            target.write_text(payload)
+            write_atomic(target, payload)
             log.info("catalogue %s publié (%d stations)", provider, len(stations))
 
 
@@ -1142,7 +1367,7 @@ def publish_pointer(docs: Path = PUBLIC_DIR):
         return
     try:
         docs.mkdir(parents=True, exist_ok=True)
-        (docs / "selected.json").write_text(json.dumps({
+        write_atomic(docs / "selected.json", json.dumps({
             "key": balise_key(chosen),
             "id": chosen["id"],
             "name": chosen.get("name"),
@@ -1157,24 +1382,17 @@ def publish_pointer(docs: Path = PUBLIC_DIR):
 def write_feed_files(docs: Path, feeds: dict):
     docs.mkdir(parents=True, exist_ok=True)
     for key, feed in feeds.items():
-        (docs / f"balise-{key}.json").write_text(
-            json.dumps(feed, ensure_ascii=False, indent=1) + "\n")
-    (docs / "balises.json").write_text(
-        json.dumps({"balises": [f["balise"] for f in feeds.values()]},
-                   ensure_ascii=False, indent=1) + "\n")
+        write_atomic(docs / f"balise-{key}.json",
+                     json.dumps(feed, ensure_ascii=False, separators=(",", ":")) + "\n")
+    write_atomic(docs / "balises.json",
+                 json.dumps({"balises": [f["balise"] for f in feeds.values()]},
+                            ensure_ascii=False, indent=1) + "\n")
 
-    # Vue d'ensemble en un seul fichier : l'Apple Watch affiche la liste des
-    # spots sans avoir à télécharger un flux complet par balise.
-    (docs / "overview.json").write_text(json.dumps({
-        "spots": [{
-            "key": key,
-            "id": feed["balise"].get("id"),
-            "name": feed["balise"].get("name"),
-            "provider": key.split("-", 1)[0],
-            "current": feed.get("current"),
-            "period": feed.get("period"),
-        } for key, feed in feeds.items()]
-    }, ensure_ascii=False, indent=1) + "\n")
+    # Vue d'ensemble en un seul fichier : la montre et la liste « Mes spots »
+    # l'affichent sans télécharger un flux complet par balise.
+    tracked, _ = tracked_balises()
+    write_atomic(docs / "overview.json",
+                 json.dumps(overview_payload(tracked, feeds), ensure_ascii=False, indent=1) + "\n")
 
     publish_pointer(docs)
 
@@ -1238,9 +1456,39 @@ def migrate_legacy_feed():
             return
 
 
+def poll_plan(balises: list, selected: int, now: float) -> dict:
+    """Heure de la prochaine relève de chaque balise suivie."""
+    prefs = tokens().get("prefs", {})
+    pinned = current_activity() or {}
+    on_activity = set()
+    if pinned.get("balise") and not pinned.get("ended"):
+        on_activity = {pinned["balise"], *(pinned.get("secondaries") or [])}
+    viewed = now - _viewed["at"] < VIEWED_FOR
+
+    plan = {}
+    for balise in balises:
+        key = balise_key(balise)
+        feed = cached_feed(balise.get("provider", "ffvl"), balise_code(balise))
+        watch = schedule.level(balise["id"] == selected, key in on_activity,
+                               bool(alerts_for(key, prefs).get("enabled")))
+        plan[key] = schedule.next_poll(balise.get("provider", "ffvl"), feed.get("period") or 600,
+                                       reading_at(feed), _polled.get(key, 0), now, watch,
+                                       viewed=viewed or key in on_activity)
+    return plan
+
+
+def safe_refresh(balise: dict) -> dict | None:
+    """Une source qui casse ne doit pas priver les autres de leur relève."""
+    try:
+        return refresh_feed(balise)
+    except Exception as exc:
+        log.exception("relève de %s abandonnée : %s", balise_key(balise), exc)
+        return None
+
+
 def pusher_tick() -> float:
-    """Un tour de relève : chaque balise suivie, les alertes, les push, la
-    publication. Renvoie l'attente avant le tour suivant."""
+    """Un tour : les balises dont l'heure est venue, leurs alertes, l'activité en
+    direct, la publication. Renvoie l'attente avant le tour suivant."""
     cfg = config()
     if not cfg:
         log.warning("config APNs absente (%s) — nouvel essai dans 5 min", CONFIG_PATH)
@@ -1248,86 +1496,55 @@ def pusher_tick() -> float:
 
     state = load_json(STATE_PATH, {})
     balises, selected = tracked_balises()
-    refreshed_at = state.setdefault("refreshed_at", {})
+    if not _polled:
+        _polled.update(state.get("refreshed_at") or {})
+
+    now = time.time()
+    plan = poll_plan(balises, selected, now)
+    due = [b for b in balises if plan[balise_key(b)] <= now + 1]
+    # Ensemble, pas à la queue : une source lente retardait toutes les suivantes.
+    fresh = dict(zip([balise_key(b) for b in due], _refresh_pool.map(safe_refresh, due)))
+
     feeds = {}
-    sleep_for = POLL_INTERVAL
-
-    prefs = tokens().get("prefs", {})
-    watched = any(alerts_for(balise_key(b), prefs).get("enabled")
-                  for b in balises if b["id"] != selected)
-
+    pushed = state.setdefault("pushed", {})
     for balise in balises:
-        balise_id = balise["id"]
         key = balise_key(balise)
-        is_selected = balise_id == selected
-        has_alerts = bool(alerts_for(key, prefs).get("enabled"))
-
-        # Cadence : la balise affichée est guettée de près, celles qui ont une
-        # alerte armée le sont raisonnablement, les autres ne servent qu'à
-        # garnir la courbe quand on change de spot.
-        cached_feed = load_json(feed_path(balise_code(balise), balise.get("provider", "ffvl")), None) or {}
-        period = cached_feed.get("period") or 600
-        # La balise affichée est guettée à sa propre cadence ; celles qui ont
-        # une alerte armée un peu moins souvent ; les autres au ralenti.
-        entries = activity_tokens()
-        has_activity = any(e["balise"] == key for e in entries)
-        is_secondary = any(key in e["secondaries"] for e in entries)
-        interval = period if (has_activity or is_secondary) else max(
-            period, ALERT_INTERVAL if has_alerts else SECONDARY_INTERVAL)
-        if not is_selected and time.time() - refreshed_at.get(key, 0) < interval:
-            if cached_feed:
-                feeds[key] = cached_feed
-            continue
-
-        feed = refresh_feed(balise)
-        refreshed_at[key] = time.time()
-        if not feed:
+        # Une relève ratée laisse la copie en place : la balise ne disparaît pas
+        # de la liste parce que sa source a toussé.
+        feed = cached_feed(balise.get("provider", "ffvl"), balise_code(balise))
+        if not feed.get("current"):
             continue
         feeds[key] = feed
+        if not fresh.get(key):
+            continue
 
-        # Les alertes valent pour toutes les balises suivies…
         try:
             state = push_alerts(cfg, feed, balise, state)
         except Exception as exc:
             log.exception("échec des alertes sur %s : %s", key, exc)
 
-        # …et l'activité en direct suit la balise pour laquelle elle a été
-        # lancée, pas forcément celle affichée dans l'app.
-        if not is_selected and not has_activity:
-            continue
-
         current_t = feed["current"].get("t")
-        if current_t and current_t != state.get("pushed", {}).get(key):
-            log.info("balise %s : nouveau relevé %s — %s km/h",
-                     balise_id, current_t, feed["current"].get("avg"))
-            try:
-                state = push_all(cfg, feed, balise, state, is_selected=is_selected)
-            except Exception as exc:
-                log.exception("échec du push : %s", exc)
-            if not is_selected:
-                continue
+        if not current_t or current_t == pushed.get(key):
+            continue
+        pushed[key] = current_t
+        if balise["id"] == selected:
             state["last_reading"] = current_t
-            fast = FAST_WATCH.get(balise.get("provider"))
-            if fast:
-                # Guet régulier : c'est ce qui permet aussi de *mesurer* une
-                # cadence plus rapide que celle qu'on croyait.
-                sleep_for = fast
-            else:
-                # Réveil programmé juste après le relevé attendu.
-                period = feed.get("period") or 600
-                sleep_for = max(15, min(iso_to_epoch(current_t) + period + CATCH_UP - time.time(),
-                                        MAX_PERIOD))
-
-    # Une alerte armée sur un spot non affiché ne doit pas attendre 10 min.
-    if watched:
-        sleep_for = min(sleep_for, ALERT_INTERVAL)
+            log.info("balise %s : nouveau relevé %s, %s km/h",
+                     key, current_t, feed["current"].get("avg"))
+        try:
+            state = push_activity(cfg, feed, balise, state)
+        except Exception as exc:
+            log.exception("échec du push : %s", exc)
 
     if feeds:
         publish_public(feeds)
         state = publish_to_pages(feeds, state)
-    state["refreshed_at"] = refreshed_at
+    state["refreshed_at"] = {balise_key(b): _polled.get(balise_key(b), 0) for b in balises}
     save_json(STATE_PATH, state)
-    return sleep_for
+
+    now = time.time()
+    upcoming = min(poll_plan(balises, selected, now).values(), default=now + MAX_SLEEP)
+    return min(MAX_SLEEP, max(3, upcoming - now))
 
 
 def pusher_loop():
@@ -1347,7 +1564,8 @@ def pusher_loop():
             log.exception("boucle pusher : tour abandonné (%s)", exc)
             sleep_for = 60
         _pusher_beat["at"] = time.time()
-        time.sleep(sleep_for)
+        _wake.wait(sleep_for)
+        _wake.clear()
 
 
 def windguru_index_loop():

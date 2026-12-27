@@ -16,8 +16,13 @@ struct WindguruClient: Sendable {
     /// risque avec l'adresse du téléphone.
     private actor Pace {
         private var nextSlot = Date.distantPast
+        private var refusedUntil = Date.distantPast
 
-        func turn() async {
+        /// Refusé, on n'insiste pas : le relevé vient alors du serveur ou de son miroir.
+        func refused() { refusedUntil = Date().addingTimeInterval(10 * 60) }
+
+        func turn() async throws {
+            guard Date() >= refusedUntil else { throw WindError.masked }
             let slot = max(Date(), nextSlot)
             nextSlot = slot.addingTimeInterval(0.6)
             let wait = slot.timeIntervalSinceNow
@@ -28,9 +33,14 @@ struct WindguruClient: Sendable {
     private static let pace = Pace()
 
     private func load(_ query: String, timeout: TimeInterval = 12) async throws -> Data {
-        await Self.pace.turn()
+        try await Self.pace.turn()
         try Task.checkCancellation()
-        return try await URLSession.shared.data(for: request(query, timeout: timeout)).0
+        let (data, response) = try await URLSession.shared.data(for: request(query, timeout: timeout))
+        if let status = (response as? HTTPURLResponse)?.statusCode, status == 403 || status == 429 {
+            await Self.pace.refused()
+            throw WindError.masked
+        }
+        return data
     }
 
     private func request(_ query: String, timeout: TimeInterval = 12) -> URLRequest {

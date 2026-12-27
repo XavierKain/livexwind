@@ -285,7 +285,7 @@ enum WindError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .decoding: return "Page illisible"
-        case .masked: return "Relevé masqué par balisemeteo.com"
+        case .masked: return "Relevé masqué par la source"
         case .unknownBalise: return "Aucune balise ne correspond à ce lien"
         }
     }

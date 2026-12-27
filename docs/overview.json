@@ -1,52 +1,45 @@
 {
+ "publishedAt": "2026-12-27T12:51:56Z",
  "spots": [
   {
    "key": "ffvl-64",
    "id": 64,
    "name": "Pyla Pilat",
    "provider": "ffvl",
+   "code": "64",
+   "altitude": 55,
+   "lat": 44.576116,
+   "lon": -1.224723,
    "current": {
-    "t": "2026-12-27T12:23:00Z",
+    "t": "2026-12-27T12:43:00Z",
     "dir": 292,
     "dirLabel": "ONO",
-    "avg": 38.0,
-    "gust": 46.0,
-    "gustDir": 314,
-    "gustDirLabel": "NO",
-    "min": 32.0,
+    "avg": 33.0,
+    "gust": 43.0,
+    "gustDir": 292,
+    "gustDirLabel": "ONO",
+    "min": 26.0,
     "temp": 12.0,
     "lum": 65.0,
     "stale": false
    },
-   "period": 600
+   "period": 600,
+   "silence": 1860,
+   "generatedAt": "2026-12-27T12:47:16Z",
+   "checkedAt": null
   },
   {
    "key": "wm-73091265",
    "id": 73091265,
    "name": "Isthme",
    "provider": "wm",
+   "code": "73091265",
+   "altitude": null,
+   "lat": 47.550833,
+   "lon": -3.134722,
    "current": {
-    "t": "2026-12-27T12:25:00Z",
-    "dir": 287,
-    "dirLabel": "ONO",
-    "avg": 25.9,
-    "gust": 27.8,
-    "gustDir": null,
-    "min": null,
-    "temp": null,
-    "lum": null,
-    "stale": false
-   },
-   "period": 240
-  },
-  {
-   "key": "wm-73091277",
-   "id": 73091277,
-   "name": "Semaphore d'Etel",
-   "provider": "wm",
-   "current": {
-    "t": "2026-12-27T12:24:00Z",
-    "dir": 285,
+    "t": "2026-12-27T12:47:00Z",
+    "dir": 292,
     "dirLabel": "ONO",
     "avg": 27.8,
     "gust": 31.5,
@@ -56,13 +49,46 @@
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 240,
+   "silence": 600,
+   "generatedAt": "2026-12-27T12:49:40Z",
+   "checkedAt": null
+  },
+  {
+   "key": "wm-73091277",
+   "id": 73091277,
+   "name": "Semaphore d'Etel",
+   "provider": "wm",
+   "code": "73091277",
+   "altitude": null,
+   "lat": 47.646112,
+   "lon": -3.214433,
+   "current": {
+    "t": "2026-12-27T12:46:00Z",
+    "dir": 283,
+    "dirLabel": "ONO",
+    "avg": 24.1,
+    "gust": 29.6,
+    "gustDir": null,
+    "min": null,
+    "temp": null,
+    "lum": null,
+    "stale": false
+   },
+   "period": 240,
+   "silence": 780,
+   "generatedAt": "2026-12-27T12:49:40Z",
+   "checkedAt": null
   },
   {
    "key": "wg-2667",
    "id": 2667,
    "name": "Tarifa — Campo de Futbol",
    "provider": "wg",
+   "code": "2667",
+   "altitude": 17,
+   "lat": 36.02441,
+   "lon": -5.613491,
    "current": {
     "t": "2026-12-27T11:39:00Z",
     "dir": 256,
@@ -76,13 +102,20 @@
     "lum": null,
     "stale": false
    },
-   "period": 60
+   "period": 60,
+   "silence": 240,
+   "generatedAt": "2026-12-27T11:40:17Z",
+   "checkedAt": "2026-12-27T12:39:57Z"
   },
   {
    "key": "kw-6a84ad4f865d8d8278583ca6",
    "id": 1310907781,
    "name": "Balneario Tarifa",
    "provider": "kw",
+   "code": "6a84ad4f865d8d8278583ca6",
+   "altitude": null,
+   "lat": 36.006900536253404,
+   "lon": -5.608240069848412,
    "current": {
     "t": "2026-09-19T04:22:00Z",
     "dir": 76,
@@ -95,32 +128,46 @@
     "lum": null,
     "stale": false
    },
-   "period": 240
+   "period": 240,
+   "silence": null,
+   "generatedAt": "2026-09-19T04:23:38Z",
+   "checkedAt": "2026-12-27T12:38:57Z"
   },
   {
    "key": "kw-6a84ab7d865d8d8278581963",
    "id": 3357180078,
    "name": "Balneario Tarifa",
    "provider": "kw",
+   "code": "6a84ab7d865d8d8278581963",
+   "altitude": null,
+   "lat": 36.00800511202453,
+   "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-27T12:26:00Z",
-    "dir": 239,
-    "dirLabel": "OSO",
-    "avg": 18.7,
-    "gust": 19.1,
+    "t": "2026-12-27T12:48:00Z",
+    "dir": 222,
+    "dirLabel": "SO",
+    "avg": 17.2,
+    "gust": 20.7,
     "gustDir": null,
-    "min": 10.7,
-    "temp": 16.2,
+    "min": 12.2,
+    "temp": 16.4,
     "lum": null,
     "stale": false
    },
-   "period": 300
+   "period": 60,
+   "silence": 510,
+   "generatedAt": "2026-12-27T12:48:57Z",
+   "checkedAt": null
   },
   {
    "key": "wg-12491",
    "id": 12491,
    "name": "Tarifa — WMO",
    "provider": "wg",
+   "code": "12491",
+   "altitude": 32,
+   "lat": 36.014,
+   "lon": -5.5988,
    "current": {
     "t": "2026-12-26T14:00:00Z",
     "dir": 272,
@@ -134,13 +181,20 @@
     "lum": null,
     "stale": false
    },
-   "period": 600
+   "period": 600,
+   "silence": 1260,
+   "generatedAt": "2026-12-26T16:29:28Z",
+   "checkedAt": "2026-12-27T12:36:45Z"
   },
   {
    "key": "wg-269",
    "id": 269,
    "name": "Tarifa Spin Out — Playa de Valdevaqueros",
    "provider": "wg",
+   "code": "269",
+   "altitude": 7,
+   "lat": 36.066792,
+   "lon": -5.684362,
    "current": {
     "t": "2026-12-27T11:33:00Z",
     "dir": 84,
@@ -154,13 +208,20 @@
     "lum": null,
     "stale": false
    },
-   "period": 600
+   "period": 600,
+   "silence": 1050,
+   "generatedAt": "2026-12-27T11:34:10Z",
+   "checkedAt": "2026-12-27T12:36:45Z"
   },
   {
    "key": "wg-3275",
    "id": 3275,
    "name": "Zahara de los Atunes — Zahara",
    "provider": "wg",
+   "code": "3275",
+   "altitude": 10,
+   "lat": 36.104912,
+   "lon": -5.824476,
    "current": {
     "t": "2026-12-09T06:06:00Z",
     "dir": 64,
@@ -174,7 +235,25 @@
     "lum": null,
     "stale": false
    },
-   "period": 600
+   "period": 600,
+   "silence": 1260,
+   "generatedAt": "2026-12-27T11:34:10Z",
+   "checkedAt": "2026-12-27T12:36:45Z"
+  },
+  {
+   "key": "wg-4181",
+   "id": 4181,
+   "name": "Vejer de la Frontera — tovejer",
+   "provider": "wg",
+   "code": "4181",
+   "altitude": 260,
+   "lat": null,
+   "lon": null,
+   "current": null,
+   "period": null,
+   "silence": null,
+   "generatedAt": null,
+   "checkedAt": null
   }
  ]
 }

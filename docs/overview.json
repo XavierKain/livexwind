@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-27T13:12:56Z",
+ "publishedAt": "2026-12-27T13:32:58Z",
  "spots": [
   {
    "key": "ffvl-64",
@@ -11,11 +11,11 @@
    "lat": 44.576116,
    "lon": -1.224723,
    "current": {
-    "t": "2026-12-27T13:03:00Z",
+    "t": "2026-12-27T13:23:00Z",
     "dir": 292,
     "dirLabel": "ONO",
-    "avg": 36.0,
-    "gust": 45.0,
+    "avg": 31.0,
+    "gust": 40.0,
     "gustDir": 292,
     "gustDirLabel": "ONO",
     "min": 25.0,
@@ -25,7 +25,7 @@
    },
    "period": 600,
    "silence": 1860,
-   "generatedAt": "2026-12-27T13:07:16Z",
+   "generatedAt": "2026-12-27T13:27:17Z",
    "checkedAt": null
   },
   {
@@ -38,8 +38,8 @@
    "lat": 47.550833,
    "lon": -3.134722,
    "current": {
-    "t": "2026-12-27T13:09:00Z",
-    "dir": 289,
+    "t": "2026-12-27T13:30:00Z",
+    "dir": 292,
     "dirLabel": "ONO",
     "avg": 27.8,
     "gust": 29.6,
@@ -50,8 +50,8 @@
     "stale": false
    },
    "period": 240,
-   "silence": 600,
-   "generatedAt": "2026-12-27T13:11:02Z",
+   "silence": 690,
+   "generatedAt": "2026-12-27T13:32:19Z",
    "checkedAt": null
   },
   {
@@ -64,11 +64,11 @@
    "lat": 47.646112,
    "lon": -3.214433,
    "current": {
-    "t": "2026-12-27T13:06:00Z",
-    "dir": 283,
+    "t": "2026-12-27T13:30:00Z",
+    "dir": 284,
     "dirLabel": "ONO",
-    "avg": 29.6,
-    "gust": 33.3,
+    "avg": 24.1,
+    "gust": 27.8,
     "gustDir": null,
     "min": null,
     "temp": null,
@@ -77,8 +77,8 @@
    },
    "period": 120,
    "silence": 780,
-   "generatedAt": "2026-12-27T13:11:02Z",
-   "checkedAt": null
+   "generatedAt": "2026-12-27T13:32:19Z",
+   "checkedAt": "2026-12-27T13:32:44Z"
   },
   {
    "key": "wg-2667",
@@ -143,20 +143,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-27T13:08:00Z",
-    "dir": 312,
-    "dirLabel": "NO",
-    "avg": 20.4,
+    "t": "2026-12-27T13:32:00Z",
+    "dir": 230,
+    "dirLabel": "SO",
+    "avg": 21.9,
     "gust": 28.7,
     "gustDir": null,
-    "min": 17.2,
-    "temp": 16.8,
+    "min": 12.2,
+    "temp": 16.7,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 510,
-   "generatedAt": "2026-12-27T13:08:59Z",
+   "generatedAt": "2026-12-27T13:32:20Z",
    "checkedAt": null
   },
   {

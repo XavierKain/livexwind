@@ -85,7 +85,7 @@ struct SpotsOverviewView: View {
 
             if let pinned = store.pinnedBalise {
                 HStack(spacing: 10) {
-                    Image(systemName: "pin.fill")
+                    Image(systemName: "pin.fill").foregroundStyle(.tint)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("En activité en direct").font(.caption2).foregroundStyle(.secondary)
                         Text(pinned.name).font(.subheadline.weight(.semibold)).lineLimit(1)
@@ -98,7 +98,6 @@ struct SpotsOverviewView: View {
                     .controlSize(.small)
                     .tint(.red)
                 }
-                .foregroundStyle(Color.accentColor)
                 .padding(12)
                 .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
             } else {

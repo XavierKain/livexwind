@@ -15,6 +15,19 @@ enum WindPalette {
         default: return Color(red: 0.92, green: 0.27, blue: 0.31)
         }
     }
+
+    /// La même échelle, assombrie : un chiffre blanc doit rester lisible dessus,
+    /// au soleil comme sur une carte claire.
+    static func fill(kmh: Double?) -> Color {
+        guard let kmh else { return .gray }
+        switch kmh {
+        case ..<8: return Color(red: 0.42, green: 0.47, blue: 0.53)
+        case 8..<18: return Color(red: 0.09, green: 0.57, blue: 0.37)
+        case 18..<28: return Color(red: 0.08, green: 0.48, blue: 0.76)
+        case 28..<38: return Color(red: 0.83, green: 0.45, blue: 0.02)
+        default: return Color(red: 0.80, green: 0.17, blue: 0.22)
+        }
+    }
 }
 
 // MARK: - Rose des vents
@@ -38,16 +51,18 @@ struct WindArrow: View {
 struct CompassDial: View {
     var reading: WindReading
     var unit: WindUnit
-    /// Balise muette : on garde la dernière valeur affichée mais en gris, pour
-    /// qu'on ne la confonde pas avec le vent actuel.
-    var isOffline: Bool = false
+    /// Décide de la couleur et de ce que dit le centre. Une balise muette n'a plus
+    /// de vent à montrer : son dernier chiffre passe en légende, daté.
+    var freshness: Freshness = .live
+
+    private var isSilent: Bool { freshness == .offline || freshness == .unknown }
 
     var body: some View {
-        let color = isOffline ? Color.secondary : WindPalette.color(kmh: reading.averageKmh)
+        let color = freshness.windColor(kmh: reading.averageKmh)
         ZStack {
             Circle().stroke(color.opacity(0.18), lineWidth: 10)
             Circle()
-                .trim(from: 0, to: min(1, (reading.averageKmh ?? 0) / 60))
+                .trim(from: 0, to: isSilent ? 0 : min(1, (reading.averageKmh ?? 0) / 60))
                 .stroke(color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
 
@@ -67,16 +82,17 @@ struct CompassDial: View {
                 .foregroundStyle(color)
                 .offset(y: -60)
                 .rotationEffect(.degrees(Double(reading.directionDegrees ?? 0)))
-                .opacity(reading.directionDegrees == nil ? 0.2 : 1)
+                .opacity(reading.directionDegrees == nil || isSilent ? 0.2 : 1)
 
             VStack(spacing: 0) {
-                Text(unit.format(kmh: reading.averageKmh))
+                Text(isSilent ? "—" : unit.format(kmh: reading.averageKmh))
                     .font(.system(size: 48, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(unit.symbol)
                     .font(.caption).foregroundStyle(.secondary)
-                Text(isOffline ? "hors ligne" : reading.directionText)
+                Text(isSilent ? "dernier : \(unit.format(kmh: reading.averageKmh))"
+                     : reading.directionText)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(color)
                     .padding(.top, 4)

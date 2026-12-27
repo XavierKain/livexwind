@@ -35,5 +35,8 @@ struct WindActivityAttributes: ActivityAttributes {
 
     var baliseName: String
     var baliseID: Int
+    /// Clé complète de la balise (« wg-2667 ») : deux sources peuvent partager un
+    /// numéro. Optionnelle, une activité lancée avant la V2 n'en porte pas.
+    var baliseKey: String?
 }
 #endif

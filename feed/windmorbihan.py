@@ -74,7 +74,10 @@ def _latest_map(force: bool = False) -> dict:
     if not force and _cache["latest"] and time.time() - _cache["latest_ts"] < LATEST_TTL:
         return _cache["latest"]
     rows = _get_json(LATEST_URL)
-    mapped = {str(r.get("nid")): r for r in rows if r.get("nid") is not None}
+    if not isinstance(rows, list):
+        raise ValueError(f"réponse inattendue ({type(rows).__name__} au lieu d'une liste)")
+    mapped = {str(r.get("nid")): r for r in rows
+              if isinstance(r, dict) and r.get("nid") is not None}
     _cache.update(latest=mapped, latest_ts=time.time())
     return mapped
 

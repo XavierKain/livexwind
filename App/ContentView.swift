@@ -4,30 +4,29 @@ import CoreLocation
 
 struct ContentView: View {
     @ObservedObject var store: WindStore
-    @Environment(\.scenePhase) private var scenePhase
     @State private var showAlerts = false
-
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 22) {
-                    // Rien à montrer, donc on ne montre rien. Tant qu'aucune
-                    // lecture n'a abouti, l'instantané n'est qu'une maquette :
-                    // l'afficher revenait à inventer du vent, pastille verte et
-                    // heure du moment à l'appui.
+                    // Rien à montrer, donc on ne montre rien : l'instantané n'est
+                    // alors qu'une maquette, et l'afficher inventait du vent.
                     if store.snapshot.hasReading {
-                        header
-                        // Grisé et estompé dès que le relevé n'est plus le vent
-                        // du moment — balise muette ou copie pas rafraîchie. La
-                        // valeur reste lisible, elle ne se fait juste pas passer
-                        // pour actuelle.
-                        CompassDial(reading: store.snapshot.current, unit: store.unit,
-                                    isOffline: store.snapshot.isStale())
-                            .padding(.top, 4)
+                        // L'état change avec l'heure, pas seulement avec les
+                        // relevés : un chiffre doit cesser de passer pour vrai
+                        // même si plus rien n'arrive.
+                        TimelineView(.periodic(from: .now, by: 2)) { context in
+                            let freshness = store.snapshot.freshness(at: context.date)
+                            VStack(spacing: 20) {
+                                header(freshness, now: context.date)
+                                CompassDial(reading: store.snapshot.current, unit: store.unit,
+                                            freshness: freshness)
+                                WindMetricsRow(reading: store.snapshot.current, unit: store.unit,
+                                               freshness: freshness)
+                            }
+                        }
                         unitPicker
-                        WindMetricsRow(reading: store.snapshot.current, unit: store.unit,
-                                       isOffline: store.snapshot.isStale())
                         WindChartCard(snapshot: store.snapshot, unit: store.unit)
                     } else {
                         noReading
@@ -44,8 +43,18 @@ struct ContentView: View {
                 .padding(.bottom, 30)
             }
             .navigationBarTitleDisplayMode(.inline)
-            .refreshable { await store.refresh(force: true) }
+            .refreshable { await store.refreshNow() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    let isPinned = store.isPinned(store.balise)
+                    Button {
+                        Task { await store.toggleActivity(for: store.balise) }
+                    } label: {
+                        Image(systemName: isPinned ? "pin.fill" : "pin")
+                    }
+                    .accessibilityLabel(isPinned ? "Arrêter l'activité en direct"
+                                        : "Mettre ce spot en activité en direct")
+                }
                 ToolbarItem(placement: .principal) { titre }
                 ToolbarItem(placement: .topBarTrailing) {
                     Link(destination: store.balise.pageURL) {
@@ -55,33 +64,18 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showAlerts) { AlertSettingsView(store: store) }
-        .task {
-            // Le relevé d'abord : c'est ce qu'on regarde en ouvrant l'app.
-            // Tout le reste — état iCloud, poignée de main serveur, seuils —
-            // passait avant et retardait de plusieurs secondes le moment où le
-            // vent affiché redevenait celui du moment.
-            store.startAutoRefresh()
-            store.liveActivity.refreshActiveState()
-            store.liveActivity.observePushToStartToken(unit: store.unit)
-            await store.refreshNotificationStatus()
-            await store.adoptCloudState()
-            await store.checkServer()
-        }
-        .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .active:
-                store.startAutoRefresh()
-                store.liveActivity.refreshActiveState()
-            default:
-                store.stopAutoRefresh()
-            }
-        }
     }
 
+    /// Pour savoir quelle version on a sous les yeux en testant.
+    private static let version: String = {
+        let info = Bundle.main.infoDictionary
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(build))"
+    }()
 
     private var titre: some View {
         VStack(spacing: 0) {
-            Text(store.snapshot.baliseName)
+            Text(store.balise.name)
                 .font(.headline)
                 .lineLimit(1)
             Text(store.balise.provider.label)
@@ -103,7 +97,7 @@ struct ContentView: View {
 
     // MARK: Sections
 
-    /// Écran d'une balise dont on n'a rien — ni lecture directe, ni flux
+    /// Écran d'une balise dont on n'a rien : ni lecture directe, ni flux
     /// serveur, ni cache. Le dire, plutôt que de meubler.
     private var noReading: some View {
         VStack(spacing: 10) {
@@ -114,7 +108,7 @@ struct ContentView: View {
                 .font(.headline)
             Text(store.isLoading
                  ? "Première lecture de cette balise."
-                 : "\(store.balise.provider.label) ne publie rien pour cette balise — elle est muette à la source, pas seulement ici.")
+                 : "\(store.balise.provider.label) ne publie rien pour cette balise. Elle est muette à la source, pas seulement ici.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -124,39 +118,31 @@ struct ContentView: View {
         .padding(.vertical, 44)
     }
 
-    /// Trois états, et un seul se dit « hors ligne ».
-    ///
-    /// Rouvrir l'app au bout de deux heures affichait « balise hors ligne depuis
-    /// 2 h » le temps du premier relevé — une accusation portée contre la balise
-    /// alors qu'on ne lui avait simplement pas encore demandé l'heure.
-    private var header: some View {
-        let outdated = store.snapshot.isOutdated
-        let offline = store.snapshot.isOffline
-        return VStack(spacing: 4) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(offline ? Color.gray : (outdated ? Color.orange : Color.green))
-                    .frame(width: 8, height: 8)
-                Text(offline ? "Balise \(store.snapshot.offlineText)"
-                     : outdated ? "Relevé de \(time(store.snapshot.current.date)) · actualisation…"
-                     : "Relevé de \(time(store.snapshot.current.date))")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(offline || outdated ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                if store.isLoading {
-                    ProgressView().controlSize(.mini).padding(.leading, 2)
-                }
-            }
-            Text(offline
-                 ? "Dernier relevé à \(time(store.snapshot.current.date)) · cadence \(store.snapshot.cadenceText)"
-                 : outdated
-                 ? "Relecture de la balise · cadence \(store.snapshot.cadenceText)"
-                 : "Mise à jour \(store.nextUpdateText) · \(store.snapshot.cadenceText)")
+    private func header(_ freshness: Freshness, now: Date) -> some View {
+        VStack(spacing: 6) {
+            FreshnessBadge(freshness: freshness, text: store.snapshot.statusText(at: now),
+                           isRefreshing: store.isLoading && freshness != .live)
+            Text(headerDetail(freshness, now: now))
                 .font(.caption).foregroundStyle(.secondary)
-            if let error = store.lastError {
-                Text(error).font(.caption2).foregroundStyle(.orange)
-            }
+                .multilineTextAlignment(.center)
         }
         .padding(.top, 6)
+    }
+
+    private func headerDetail(_ freshness: Freshness, now: Date) -> String {
+        let taken = store.snapshot.current.date.formatted(date: .omitted, time: .shortened)
+        let looked = Age.since(store.snapshot.fetchedAt, now: now)
+        switch freshness {
+        case .live:
+            return "Relevé de \(taken) · publie \(store.snapshot.cadenceText)"
+        case .outdated:
+            return store.isLoading ? "Relevé de \(taken) · nouvelle lecture en cours"
+                : "Relevé de \(taken) · dernière lecture il y a \(looked)"
+        case .offline:
+            return "La balise ne publie plus · vérifié il y a \(looked)"
+        case .unknown:
+            return ""
+        }
     }
 
     private var unitPicker: some View {
@@ -184,13 +170,13 @@ struct ContentView: View {
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                 }
                 // Sur sa propre ligne, pleine largeur. Coincé entre le résumé et
-                // le chevron, cet avertissement imposait sa largeur idéale —
-                // une seule ligne — à toute la carte, et l'écran se mettait à
-                // défiler latéralement.
+                // le chevron, cet avertissement imposait sa largeur idéale (une
+                // seule ligne) à toute la carte, et l'écran se mettait à défiler
+                // latéralement.
                 if alertsAreBlind {
                     HStack(alignment: .top, spacing: 5) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                        Text("Ne peut pas se déclencher — \(store.snapshot.blindText)")
+                        Text("Ne peut pas se déclencher : \(store.snapshot.blindText)")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.caption2.weight(.medium))
@@ -212,7 +198,7 @@ struct ContentView: View {
     }
 
     private var alertsSummary: String {
-        guard store.alerts.enabled else { return "Désactivées — touche pour définir un seuil" }
+        guard store.alerts.enabled else { return "Désactivées. Touche pour définir un seuil" }
         let source = store.alerts.useGusts ? "rafales" : "vent moyen"
         var parts: [String] = []
         if store.alerts.upperEnabled {
@@ -223,13 +209,6 @@ struct ContentView: View {
         }
         if parts.isEmpty { return "Aucun seuil actif" }
         return "\(source) \(parts.joined(separator: " · ")) \(store.unit.symbol) · \(store.alerts.startHour)h-\(store.alerts.endHour)h"
-    }
-
-
-    private var liveActivityBlurb: String {
-        store.serverReachable == true
-        ? "Affiche le vent sur l'écran verrouillé et l'île dynamique. Le serveur la met à jour par push à chaque relevé, même app fermée, et la relance tout seul quand iOS la coupe."
-        : "Affiche le vent sur l'écran verrouillé et l'île dynamique. Serveur injoignable : elle ne se rafraîchira que quand l'app tourne ou lors des réveils décidés par iOS."
     }
 
     private var serverCard: some View {
@@ -272,27 +251,64 @@ struct ContentView: View {
         }
     }
 
+    /// L'activité en direct a son propre spot. Cet écran dit lequel, et n'en
+    /// change que si on le demande.
     private var liveActivityCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Activité en direct").font(.headline)
-            Text(liveActivityBlurb)
-                .font(.caption).foregroundStyle(.secondary)
+        let pinned = store.pinnedBalise
+        let isHere = store.isPinned(store.balise)
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Button {
-                    Task {
-                        if store.liveActivity.isActive {
-                            await store.liveActivity.stop()
-                        } else {
-                            await store.startActivity()
-                        }
-                    }
-                } label: {
-                    Label(store.liveActivity.isActive ? "Arrêter" : "Activer",
-                          systemImage: store.liveActivity.isActive ? "stop.circle" : "play.circle")
-                        .frame(maxWidth: .infinity)
+                Text("Activité en direct").font(.headline)
+                Spacer()
+                if store.liveActivity.isActive {
+                    Label("en cours", systemImage: "pin.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tint)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(store.liveActivity.isActive ? .red : .accentColor)
+            }
+
+            Group {
+                if isHere {
+                    Text("**\(store.balise.name)** est sur l'écran verrouillé et l'île dynamique. Consulter un autre spot n'y change rien.")
+                } else if let pinned {
+                    Text("**\(pinned.name)** est sur l'écran verrouillé et y reste pendant que tu regardes \(store.balise.name).")
+                } else {
+                    Text("Garde le vent de **\(store.balise.name)** sur l'écran verrouillé et l'île dynamique, même en consultant d'autres spots.")
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+            if store.liveActivity.isActive {
+                Label(store.liveActivity.serverFollows
+                      ? "Mise à jour par le serveur, app fermée comprise"
+                      : "Serveur hors de portée : mise à jour seulement quand l'app tourne",
+                      systemImage: store.liveActivity.serverFollows ? "checkmark.circle" : "exclamationmark.triangle")
+                    .font(.caption2)
+                    .foregroundStyle(store.liveActivity.serverFollows ? Color.green : Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack(spacing: 10) {
+                if !isHere {
+                    Button {
+                        Task { await store.toggleActivity(for: store.balise) }
+                    } label: {
+                        Label(pinned == nil ? "Activer" : "Passer à ce spot", systemImage: "pin")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                if store.liveActivity.isActive {
+                    Button {
+                        Task { await store.liveActivity.stop() }
+                    } label: {
+                        Label("Arrêter", systemImage: "stop.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
+                }
             }
             if let error = store.liveActivity.lastError {
                 Text(error).font(.caption2).foregroundStyle(.orange)
@@ -304,13 +320,13 @@ struct ContentView: View {
     }
 
     /// Deux balises d'appoint au plus, affichées sous la principale sur l'écran
-    /// verrouillé — de quoi comparer le vent d'ici à celui d'à côté.
+    /// verrouillé, de quoi comparer le vent d'ici à celui d'à côté.
     @ViewBuilder
     private var appointsPicker: some View {
         if !store.secondaryCandidates.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Divider().opacity(0.4)
-                Text("Aussi sur l'écran verrouillé — 2 maximum")
+                Text("Aussi sur l'écran verrouillé (2 maximum)")
                     .font(.caption2).foregroundStyle(.secondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -344,14 +360,10 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 3) {
-            Text("Balise FFVL \(store.balise.subtitle)")
-            Text("Données balisemeteo.com / FFVL")
+            Text(store.balise.subtitle)
+            Text("Données \(store.balise.pageURL.host() ?? store.balise.provider.label)")
+            Text("LiveXWind \(Self.version)")
         }
         .font(.caption2)
         .foregroundStyle(.tertiary)
-    }
-
-    private func time(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
-    }
-}
+    }}

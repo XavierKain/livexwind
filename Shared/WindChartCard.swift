@@ -104,14 +104,14 @@ struct WindChartCard: View {
 struct WindMetricsRow: View {
     var reading: WindReading
     var unit: WindUnit
-    var isOffline: Bool = false
+    var freshness: Freshness = .live
 
     var body: some View {
         HStack(spacing: 10) {
             metric("Mini", reading.minKmh, .secondary)
-            metric("Moyen", reading.averageKmh,
-                   isOffline ? .secondary : WindPalette.color(kmh: reading.averageKmh))
-            metric("Rafales", reading.gustKmh, isOffline ? .secondary : .orange)
+            metric("Moyen", reading.averageKmh, freshness.windColor(kmh: reading.averageKmh))
+            metric("Rafales", reading.gustKmh,
+                   freshness == .live ? .orange : freshness == .outdated ? .orange.opacity(0.6) : .secondary)
             if let temperature = reading.temperature {
                 VStack(spacing: 2) {
                     Text("Temp.").font(.caption2).foregroundStyle(.secondary)

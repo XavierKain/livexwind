@@ -7,41 +7,43 @@ struct WindEntry: TimelineEntry {
     let snapshot: WindSnapshot
     let unit: WindUnit
     let windowHours: Double
-    /// À l'heure de cette entrée, le relevé n'est plus le vent du moment.
-    /// iOS ne redessine pas un widget entre deux rafraîchissements : c'est la
-    /// timeline qui doit prévoir le vieillissement de la valeur.
-    var isStale: Bool = false
+    /// Ce que vaut le relevé **à l'heure de cette entrée** : iOS ne redessine pas
+    /// un widget entre deux rafraîchissements, c'est la timeline qui prévoit le
+    /// vieillissement du chiffre.
+    var freshness: Freshness { snapshot.freshness(at: date) }
 }
 
 struct WindProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WindEntry {
-        WindEntry(date: .now, snapshot: .placeholder(), unit: .kmh, windowHours: 6)
+        WindEntry(date: .now, snapshot: .sample, unit: .kmh, windowHours: 6)
     }
 
     func snapshot(for configuration: WindConfigurationIntent, in context: Context) async -> WindEntry {
-        let balise = configuration.balise?.balise ?? .pyla
-        let cached = SharedStore.shared.loadSnapshot(key: balise.key) ?? .placeholder(balise: balise)
+        let balise = configuration.balise?.balise ?? SelectedSpot.last?.balise ?? .pyla
+        let cached = SharedStore.shared.loadSnapshot(key: balise.key)
+            ?? (context.isPreview ? .sample : .placeholder(balise: balise))
         return WindEntry(date: .now, snapshot: cached,
-                         unit: configuration.unit.unit, windowHours: configuration.window.hours,
-                         isStale: cached.isStale())
+                         unit: configuration.unit.unit, windowHours: configuration.window.hours)
     }
 
     func timeline(for configuration: WindConfigurationIntent, in context: Context) async -> Timeline<WindEntry> {
-        let balise = configuration.balise?.balise ?? .pyla
+        let balise: Balise
+        if let chosen = configuration.balise?.balise {
+            balise = chosen
+        } else {
+            // Rien de choisi : le spot affiché dans l'app, pas toujours le Pyla.
+            balise = await SelectedSpot.fetch()?.balise ?? .pyla
+        }
         let snapshot = await BaliseClient(balise: balise).loadSnapshot()
         let now = Date()
 
-        // Le relevé, puis le même en grisé dès qu'il cesse d'être le vent du
-        // moment : entre deux rafraîchissements, un widget affiche ce que la
-        // timeline a prévu, et rien d'autre.
-        var entries = [WindEntry(date: now, snapshot: snapshot, unit: configuration.unit.unit,
-                                 windowHours: configuration.window.hours,
-                                 isStale: snapshot.isStale(at: now))]
-        let staleAt = snapshot.current.date.addingTimeInterval(snapshot.silenceLimit)
-        if staleAt > now {
-            entries.append(WindEntry(date: staleAt, snapshot: snapshot,
-                                     unit: configuration.unit.unit,
-                                     windowHours: configuration.window.hours, isStale: true))
+        // Le relevé, puis le même daté dès qu'il cesse d'être le vent du moment :
+        // entre deux rafraîchissements, un widget affiche ce que la timeline a
+        // prévu, et rien d'autre.
+        let staleAt = snapshot.current.date.addingTimeInterval(snapshot.silenceLimit + 1)
+        let entries = ([now] + [staleAt].filter { $0 > now }).map {
+            WindEntry(date: $0, snapshot: snapshot, unit: configuration.unit.unit,
+                      windowHours: configuration.window.hours)
         }
 
         // On vise le prochain relevé de cette balise, mais iOS ne rafraîchit un
@@ -62,9 +64,10 @@ struct WindWidget: Widget {
                                provider: WindProvider()) { entry in
             WindWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
+                .widgetURL(AppConfig.spotURL(key: entry.snapshot.baliseKey))
         }
         .configurationDisplayName("Vent balise")
-        .description("Vent live de la balise FFVL, au rythme des relevés (10 min).")
+        .description("Le vent d'un de tes spots, daté quand il n'est plus du moment.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryRectangular, .accessoryCircular, .accessoryInline
@@ -77,10 +80,33 @@ struct WindWidgetView: View {
     let entry: WindEntry
 
     private var reading: WindReading { entry.snapshot.current }
-    /// Porté par l'entrée : un widget est dessiné à l'heure de son entrée.
-    private var isOffline: Bool { entry.isStale }
-    private var color: Color {
-        isOffline ? .secondary : WindPalette.color(kmh: reading.averageKmh)
+    private var freshness: Freshness { entry.freshness }
+    private var isLive: Bool { freshness == .live }
+    private var isSilent: Bool { freshness == .offline || freshness == .unknown }
+    private var color: Color { freshness.windColor(kmh: reading.averageKmh) }
+    /// Une balise muette n'a plus de vent à montrer.
+    private var speed: String { isSilent ? "—" : entry.unit.format(kmh: reading.averageKmh) }
+    private var gust: String { isSilent ? "—" : entry.unit.format(kmh: reading.gustKmh) }
+    private var arrow: Int? { isSilent ? nil : reading.directionDegrees }
+    private var numberStyle: Color { isLive ? .primary : .secondary }
+
+    /// La direction tant que le vent est du moment ; ensuite, l'état et l'âge.
+    @ViewBuilder
+    private func status(_ direction: String) -> some View {
+        switch freshness {
+        case .live:
+            Text(direction).foregroundStyle(color)
+        case .outdated:
+            HStack(spacing: 3) {
+                Image(systemName: freshness.symbol)
+                Text(reading.date, style: .relative)
+            }
+            .foregroundStyle(freshness.tint)
+        case .offline, .unknown:
+            Label(freshness.label, systemImage: freshness.symbol)
+                .labelStyle(.titleAndIcon)
+                .foregroundStyle(.secondary)
+        }
     }
 
     var body: some View {
@@ -99,21 +125,23 @@ struct WindWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                WindArrow(degrees: isOffline ? nil : reading.directionDegrees, color: color)
-                    .frame(width: 13, height: 13)
-                Text(isOffline ? "hors ligne" : reading.compass)
-                    .font(.caption2.weight(.bold)).foregroundStyle(color)
-                Spacer()
+                if isLive {
+                    WindArrow(degrees: arrow, color: color).frame(width: 13, height: 13)
+                }
+                status(reading.compass)
+                    .font(.caption2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 2)
                 Text(reading.date, style: .time)
                     .font(.system(size: 10)).foregroundStyle(.secondary)
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(entry.unit.format(kmh: reading.averageKmh))
+                Text(speed)
                     .font(.system(size: 42, weight: .bold, design: .rounded))
+                    .foregroundStyle(numberStyle)
                     .minimumScaleFactor(0.6)
                 Text(entry.unit.shortSymbol).font(.caption2).foregroundStyle(.secondary)
             }
-            Text("raf. \(entry.unit.format(kmh: reading.gustKmh)) · mini \(entry.unit.format(kmh: reading.minKmh))")
+            Text("raf. \(gust) · mini \(isSilent ? "—" : entry.unit.format(kmh: reading.minKmh))")
                 .font(.system(size: 10)).foregroundStyle(.secondary)
             WindSparkline(values: sparkValues, color: color)
                 .frame(height: 26)
@@ -126,19 +154,21 @@ struct WindWidgetView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
-                    WindArrow(degrees: isOffline ? nil : reading.directionDegrees, color: color)
-                        .frame(width: 14, height: 14)
-                    Text(isOffline ? entry.snapshot.offlineText : reading.directionText)
-                        .font(.caption.weight(.bold)).foregroundStyle(color).lineLimit(1)
+                    if isLive {
+                        WindArrow(degrees: arrow, color: color).frame(width: 14, height: 14)
+                    }
+                    status(reading.directionText)
+                        .font(.caption.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(entry.unit.format(kmh: reading.averageKmh))
+                    Text(speed)
                         .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .foregroundStyle(numberStyle)
                         .minimumScaleFactor(0.6)
                     Text(entry.unit.shortSymbol).font(.caption2).foregroundStyle(.secondary)
                 }
-                Text("raf. \(entry.unit.format(kmh: reading.gustKmh))")
-                    .font(.caption2).foregroundStyle(isOffline ? Color.secondary : Color.orange)
+                Text("raf. \(gust)")
+                    .font(.caption2).foregroundStyle(isLive ? Color.orange : Color.secondary)
                 Spacer(minLength: 0)
                 Text(reading.date, style: .time)
                     .font(.system(size: 10)).foregroundStyle(.tertiary)
@@ -161,19 +191,21 @@ struct WindWidgetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.snapshot.baliseName).font(.headline)
                     HStack(spacing: 4) {
-                        WindArrow(degrees: reading.directionDegrees, color: color)
-                            .frame(width: 13, height: 13)
-                        Text(reading.directionText).font(.caption.weight(.semibold)).foregroundStyle(color)
+                        if isLive {
+                            WindArrow(degrees: arrow, color: color).frame(width: 13, height: 13)
+                        }
+                        status(reading.directionText).font(.caption.weight(.semibold)).lineLimit(1)
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(entry.unit.format(kmh: reading.averageKmh))
+                        Text(speed)
                             .font(.system(size: 46, weight: .bold, design: .rounded))
+                            .foregroundStyle(numberStyle)
                         Text(entry.unit.shortSymbol).font(.caption).foregroundStyle(.secondary)
                     }
-                    Text("raf. \(entry.unit.format(kmh: reading.gustKmh)) · mini \(entry.unit.format(kmh: reading.minKmh))")
+                    Text("raf. \(gust) · mini \(isSilent ? "—" : entry.unit.format(kmh: reading.minKmh))")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -194,17 +226,21 @@ struct WindWidgetView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 3) {
-                WindArrow(degrees: reading.directionDegrees)
-                    .frame(width: 10, height: 10)
-                Text(reading.compass).font(.caption2.weight(.bold))
+                if isLive {
+                    WindArrow(degrees: arrow).frame(width: 10, height: 10)
+                    Text(reading.compass).font(.caption2.weight(.bold))
+                } else {
+                    Image(systemName: freshness.symbol).font(.system(size: 10, weight: .bold))
+                    Text(freshness.label).font(.caption2.weight(.bold)).lineLimit(1).minimumScaleFactor(0.8)
+                }
                 Text(reading.date, style: .time)
                     .font(.system(size: 10)).foregroundStyle(.secondary)
             }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(entry.unit.format(kmh: reading.averageKmh))
+                Text(speed)
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                 Text(entry.unit.shortSymbol).font(.system(size: 10))
-                Text("raf \(entry.unit.format(kmh: reading.gustKmh))").font(.system(size: 11))
+                Text("raf \(gust)").font(.system(size: 11))
             }
             WindSparkline(values: sparkValues, color: .primary)
                 .frame(height: 12)
@@ -212,17 +248,21 @@ struct WindWidgetView: View {
     }
 
     private var circular: some View {
-        Gauge(value: min(reading.averageKmh ?? 0, 60), in: 0...60) {
-            WindArrow(degrees: reading.directionDegrees).frame(width: 8, height: 8)
+        Gauge(value: isSilent ? 0 : min(reading.averageKmh ?? 0, 60), in: 0...60) {
+            if isLive {
+                WindArrow(degrees: arrow).frame(width: 8, height: 8)
+            } else {
+                Image(systemName: freshness.symbol).font(.system(size: 8, weight: .bold))
+            }
         } currentValueLabel: {
-            Text(entry.unit.format(kmh: reading.averageKmh))
+            Text(speed)
                 .font(.system(size: 16, weight: .bold, design: .rounded))
         }
         .gaugeStyle(.accessoryCircular)
     }
 
     private var inline: some View {
-        Text("\(reading.compass) \(entry.unit.format(kmh: reading.averageKmh))/\(entry.unit.format(kmh: reading.gustKmh)) \(entry.unit.shortSymbol)")
+        Text("\(isLive ? reading.compass : reading.date.formatted(date: .omitted, time: .shortened)) \(speed)/\(gust) \(entry.unit.shortSymbol)")
     }
 
     private var sparkValues: [Double] {

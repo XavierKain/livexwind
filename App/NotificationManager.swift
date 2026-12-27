@@ -23,14 +23,14 @@ enum NotificationManager {
         return status == .authorized || status == .provisional || status == .ephemeral
     }
 
-    static func post(_ event: AlertEvent) async {
+    private static func post(_ event: AlertEvent, for key: String) async {
         let content = UNMutableNotificationContent()
         content.title = event.title
         content.body = event.body
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         let request = UNNotificationRequest(
-            identifier: "wind.\(event.kind.rawValue).\(Int(Date().timeIntervalSince1970))",
+            identifier: "wind.\(key).\(event.kind.rawValue).\(Int(Date().timeIntervalSince1970))",
             content: content,
             trigger: nil
         )
@@ -40,6 +40,8 @@ enum NotificationManager {
     /// Évalue le relevé d'une balise et notifie si un de ses seuils est franchi.
     @discardableResult
     static func evaluateAndNotify(snapshot: WindSnapshot, unit: WindUnit) async -> AlertEvent? {
+        // Un relevé retrouvé après coup n'annonce pas que ça monte maintenant.
+        guard snapshot.freshness() == .live else { return nil }
         let store = SharedStore.shared
         let key = snapshot.baliseKey
         let (event, newState) = AlertEngine.evaluate(
@@ -51,7 +53,7 @@ enum NotificationManager {
         store.setAlertState(newState, for: key)
         guard var event, await isAuthorized() else { return nil }
         event.title = "\(snapshot.baliseName) · \(event.title)"
-        await post(event)
+        await post(event, for: key)
         return event
     }
 }

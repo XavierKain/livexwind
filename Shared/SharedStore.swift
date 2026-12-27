@@ -19,6 +19,7 @@ struct SharedStore {
     private let serverAlertsKey = "wind.server.handlesAlerts"
     private let catalogKey = "wind.balises"
     private let secondariesKey = "wind.activity.secondaries"
+    private let activityKey = "wind.activity.balise"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -121,6 +122,13 @@ struct SharedStore {
     var activitySecondaries: [String] {
         get { defaults.stringArray(forKey: secondariesKey) ?? [] }
         nonmutating set { defaults.set(Array(newValue.prefix(2)), forKey: secondariesKey) }
+    }
+
+    /// Spot porté par l'activité en direct. Gardé à part de la balise affichée :
+    /// en consulter une autre ne doit pas le changer, relancer l'app non plus.
+    var activityBaliseKey: String? {
+        get { defaults.string(forKey: activityKey) }
+        nonmutating set { defaults.set(newValue, forKey: activityKey) }
     }
 
     // MARK: Serveur de push

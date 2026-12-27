@@ -11,12 +11,15 @@ on:
 
 jobs:
   tests:
-    name: Tests des parseurs
+    name: Tests Python
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Parseurs sur réponses réelles enregistrées
+      # Sans ces paquets, les tests du serveur sont sautés en silence.
+      - name: Dépendances du serveur
+        run: python3 -m pip install --quiet --break-system-packages flask 'httpx[http2]' cryptography websockets
+      - name: Parseurs, fraîcheur et serveur
         run: python3 -m unittest discover -s tests -v
 
   build:
@@ -24,6 +27,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Règles de fraîcheur (Swift)
+        run: |
+          swiftc Shared/Freshness.swift Shared/RefreshPolicy.swift Shared/SnapshotAssembly.swift \
+                 Shared/WindModels.swift Shared/Balise.swift tests/swift/main.swift -o "$RUNNER_TEMP/regles"
+          "$RUNNER_TEMP/regles"
+
+      # Pendant la compilation, pour ne pas l'attendre ensuite.
+      - name: Démarrer le simulateur
+        if: github.event_name != 'push'
+        run: tests/captures.sh demarrer
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -42,6 +56,8 @@ jobs:
           if ! xcodebuild build \
             -project LiveXWind.xcodeproj \
             -scheme LiveXWind \
+            -configuration Debug \
+            -derivedDataPath build/dd \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -53,3 +69,17 @@ jobs:
               exit 1
           fi
           tail -3 /tmp/build.log
+
+      # L'app remplie de spots figés dans chacun de ses états (App/Demo.swift) :
+      # de quoi voir le rendu avant de publier, sans appareil sous la main.
+      - name: Captures d'écran
+        if: github.event_name != 'push'
+        timeout-minutes: 12
+        run: tests/captures.sh build/dd/Build/Products/Debug-iphonesimulator/LiveXWind.app build/captures
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          name: captures
+          path: build/captures/*.png
+          if-no-files-found: error

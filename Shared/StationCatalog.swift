@@ -7,10 +7,26 @@ import Foundation
 /// devenait impossible alors que tout le reste de l'app continuait de marcher.
 /// Le serveur publie donc les catalogues en clair, et la recherche se fait ici.
 enum StationCatalog {
-    /// Un catalogue est téléchargé une fois par session ; nginx le laisse aussi
-    /// en cache une journée côté HTTP.
-    private static var cache: [BaliseProvider: [Balise]] = [:]
-    private static let lock = NSLock()
+    /// Un catalogue est téléchargé une fois par session, et une seule fois même si
+    /// la carte et la recherche le demandent ensemble.
+    private actor Shelf {
+        private var cache: [BaliseProvider: [Balise]] = [:]
+        private var loading: [BaliseProvider: Task<[Balise], Never>] = [:]
+
+        func stations(for provider: BaliseProvider) async -> [Balise] {
+            if let cached = cache[provider] { return cached }
+            if let task = loading[provider] { return await task.value }
+            let task = Task { await StationCatalog.download(provider) }
+            loading[provider] = task
+            let found = await task.value
+            loading[provider] = nil
+            // Un échec ne se garde pas : la prochaine demande réessaiera.
+            if !found.isEmpty { cache[provider] = found }
+            return found
+        }
+    }
+
+    private static let shelf = Shelf()
 
     private struct Payload: Decodable {
         struct Entry: Decodable {
@@ -18,33 +34,31 @@ enum StationCatalog {
             let n: String        // nom
             let a: Double?       // latitude
             let o: Double?       // longitude
-            let e: Int?          // altitude
+            let e: Double?       // altitude
         }
         let stations: [Entry]
     }
 
     static func stations(for provider: BaliseProvider) async -> [Balise] {
-        lock.lock()
-        let cached = cache[provider]
-        lock.unlock()
-        if let cached { return cached }
+        await shelf.stations(for: provider)
+    }
 
+    private static func download(_ provider: BaliseProvider) async -> [Balise] {
+        // Wind Morbihan publie sa propre liste, courte et déjà située.
+        if provider == .windMorbihan {
+            return (try? await WindMorbihanClient.shared.sensors()) ?? []
+        }
         let url = AppConfig.publicMirror.appendingPathComponent("stations-\(provider.rawValue).json")
         var request = URLRequest(url: url)
         request.timeoutInterval = 25
-        request.cachePolicy = .returnCacheDataElseLoad
 
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let payload = try? JSONDecoder().decode(Payload.self, from: data) else { return [] }
 
-        let balises = payload.stations.map {
-            Balise(code: $0.c, name: $0.n, altitude: $0.e,
+        return payload.stations.map {
+            Balise(code: $0.c, name: $0.n, altitude: $0.e.map { Int($0) },
                    latitude: $0.a, longitude: $0.o, provider: provider)
         }
-        lock.lock()
-        cache[provider] = balises
-        lock.unlock()
-        return balises
     }
 
     /// Recherche par nom ou par code, insensible à la casse et aux accents.

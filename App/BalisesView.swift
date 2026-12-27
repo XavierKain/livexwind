@@ -36,11 +36,11 @@ struct BalisesView: View {
     private var searchFooter: String {
         switch source {
         case .meteoCat:
-            return "Le réseau XEMA couvre la Catalogne — Montsec d'Ares pour Àger, et 188 autres stations. Cherche par nom ou par code, ou colle une adresse meteo.cat/observacions/xema/dades?codi=…."
+            return "Le réseau XEMA couvre la Catalogne : Montsec d'Ares pour Àger, et 188 autres stations. Cherche par nom ou par code, ou colle une adresse meteo.cat/observacions/xema/dades?codi=…."
         case .kwind:
             return "KWind rassemble des stations posées par la communauté kite, souvent au ras du spot. Cherche par nom, ou colle une adresse kwind.app/station/…."
         default:
-            return "Windguru couvre le monde entier — Tarifa / Campo de Futbol, Leucate, Almanarre… Tu peux chercher par nom, ou coller directement une adresse windguru.cz/station/…."
+            return "Windguru couvre le monde entier : Tarifa / Campo de Futbol, Leucate, Almanarre… Tu peux chercher par nom, ou coller directement une adresse windguru.cz/station/…."
         }
     }
 
@@ -80,10 +80,8 @@ struct BalisesView: View {
         Section {
             ForEach(store.catalog.balises) { balise in
                 Button {
-                    Task {
-                        await store.select(baliseID: balise.id)
-                        dismiss()
-                    }
+                    store.select(baliseID: balise.id)
+                    dismiss()
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -106,7 +104,7 @@ struct BalisesView: View {
         } footer: {
             Text(store.catalog.balises.count > 1
                  ? "Glisse vers la gauche pour retirer une balise. La dernière ne peut pas être supprimée."
-                 : "Le serveur relève toutes les balises de cette liste ; seule celle qui est cochée déclenche l'activité en direct et les alertes.")
+                 : "Le serveur relève toutes les balises de cette liste, et surveille les seuils de chacune.")
         }
     }
 
@@ -203,11 +201,9 @@ struct BalisesView: View {
 
             ForEach(results) { station in
                 Button {
-                    Task {
-                        _ = await store.addBalise(station)
-                        addedName = station.name
-                        errorMessage = nil
-                    }
+                    store.addBalise(station)
+                    addedName = station.name
+                    errorMessage = nil
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -257,11 +253,9 @@ struct BalisesView: View {
 
                 ForEach(filteredSensors) { sensor in
                     Button {
-                        Task {
-                            _ = await store.addBalise(sensor)
-                            addedName = sensor.name
-                            errorMessage = nil
-                        }
+                        store.addBalise(sensor)
+                        addedName = sensor.name
+                        errorMessage = nil
                     } label: {
                         HStack {
                             Text(sensor.name).foregroundStyle(.primary)
@@ -350,12 +344,12 @@ struct BalisesView: View {
             provider: searchProvider, query: query, near: near),
            !found.sensors.isEmpty {
             results = found.sensors.map {
-                Balise(code: $0.sourceCode, name: $0.name, altitude: $0.altitude,
+                Balise(code: $0.sourceCode, name: $0.name, altitude: $0.altitude.map { Int($0) },
                        latitude: $0.lat, longitude: $0.lon, provider: searchProvider)
             }
-            distances = Dictionary(uniqueKeysWithValues: found.sensors.compactMap { hit in
+            distances = Dictionary(found.sensors.compactMap { hit in
                 hit.km.map { (Balise.handle(for: hit.sourceCode), $0) }
-            })
+            }, uniquingKeysWith: min)
             if searchProvider == .windguru, let index = found.index, index.scanned < index.total {
                 indexNote = "Catalogue en cours de constitution : \(index.indexed) stations indexées sur \(index.scanned) identifiants balayés."
             }
@@ -369,7 +363,7 @@ struct BalisesView: View {
             let hits = await StationCatalog.nearby(latitude: near.lat, longitude: near.lon,
                                                    provider: searchProvider)
             results = hits.map(\.balise)
-            distances = Dictionary(uniqueKeysWithValues: hits.map { (Balise.handle(for: $0.balise.code), $0.km) })
+            distances = Dictionary(hits.map { ($0.balise.id, $0.km) }, uniquingKeysWith: min)
         } else {
             results = await StationCatalog.search(query, provider: searchProvider)
             distances = [:]
@@ -386,7 +380,7 @@ struct BalisesView: View {
         do {
             sensors = try await WindMorbihanClient.shared.sensors()
         } catch {
-            errorMessage = "Liste des capteurs indisponible — \(error.localizedDescription)"
+            errorMessage = "Liste des capteurs indisponible : \(error.localizedDescription)"
         }
         isLoadingSensors = false
     }

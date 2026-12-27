@@ -9,6 +9,7 @@ final class PushDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCen
         UNUserNotificationCenter.current().delegate = self
         application.registerForRemoteNotifications()
         WatchLink.shared.activate()
+        if !Demo.isOn { LiveActivityManager.shared.resume() }
         return true
     }
 

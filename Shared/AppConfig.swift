@@ -28,6 +28,11 @@ enum AppConfig {
         publicMirror.appendingPathComponent("selected.json")
     }
 
+    /// Ouvre l'app sur ce spot, depuis le widget ou l'activité en direct.
+    static func spotURL(key: String) -> URL? {
+        URL(string: "livexwind://spot/\(key)")
+    }
+
     static func pageURL(balise: Int) -> URL {
         URL(string: "https://www.balisemeteo.com/balise.php?idBalise=\(balise)")!
     }

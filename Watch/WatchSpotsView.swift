@@ -6,12 +6,11 @@ import SwiftUI
 /// changement de spot passe par l'iPhone, qui reste seul à écrire côté serveur.
 struct WatchSpotsView: View {
     @ObservedObject var store: WatchWindStore
-    /// Revient sur l'écran principal une fois le nouveau spot confirmé —
-    /// remplace le `dismiss()` d'une navigation poussée, puisque les deux
-    /// écrans sont désormais deux pages d'un même `TabView`.
+    /// Revient sur l'écran principal une fois le nouveau spot confirmé : les deux
+    /// écrans sont deux pages d'un même `TabView`.
     @Binding var page: Int
 
-    @State private var spots: [WatchFeed.Spot] = []
+    @State private var spots: [SpotSummary] = []
     @State private var isLoading = true
     @State private var pending: Int?
     @State private var message: String?
@@ -40,20 +39,50 @@ struct WatchSpotsView: View {
             }
         }
         .navigationTitle("Spots")
-        .task { await load() }
+        .task(id: page) {
+            while page == 1 && !Task.isCancelled {
+                await load()
+                try? await Task.sleep(for: .seconds(45))
+            }
+        }
         .refreshable { await load() }
     }
 
-    private func row(_ spot: WatchFeed.Spot) -> some View {
-        let color = WindPalette.color(kmh: spot.current?.avg)
+    private func row(_ spot: SpotSummary) -> some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            row(spot, freshness: spot.freshness(at: context.date), now: context.date)
+        }
+    }
+
+    private func row(_ spot: SpotSummary, freshness: Freshness, now: Date) -> some View {
+        let reading = spot.reading
+        let color = freshness.windColor(kmh: reading?.averageKmh)
+        let hasWind = freshness == .live || freshness == .outdated
         return HStack(spacing: 8) {
-            WindArrow(degrees: spot.current?.dir, color: color)
-                .frame(width: 14, height: 14)
+            Group {
+                if hasWind {
+                    WindArrow(degrees: reading?.directionDegrees, color: color)
+                } else {
+                    Image(systemName: freshness.symbol).font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 14, height: 14)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(spot.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text("raf. \(store.unit.format(kmh: spot.current?.gust))")
-                    .font(.system(size: 10)).foregroundStyle(.orange)
+                Group {
+                    if freshness == .live {
+                        Text("raf. \(store.unit.format(kmh: reading?.gustKmh))").foregroundStyle(.orange)
+                    } else if let date = reading?.date {
+                        Text("\(freshness.label.lowercased()) · \(Age.since(date, now: now))")
+                            .foregroundStyle(freshness.tint)
+                    } else {
+                        Text(freshness.label.lowercased()).foregroundStyle(.secondary)
+                    }
+                }
+                .font(.system(size: 10))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
 
             Spacer(minLength: 2)
@@ -61,7 +90,7 @@ struct WatchSpotsView: View {
             if pending == spot.id {
                 ProgressView().controlSize(.mini)
             } else {
-                Text(store.unit.format(kmh: spot.current?.avg))
+                Text(hasWind ? store.unit.format(kmh: reading?.averageKmh) : "—")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(color)
@@ -71,11 +100,13 @@ struct WatchSpotsView: View {
 
     private func load() async {
         isLoading = true
-        spots = await WatchFeed.spots()
+        let found = await WatchFeed.spots()
+        // Une requête ratée ne vide pas la liste : elle la laisse vieillir.
+        if !found.isEmpty { spots = found }
         isLoading = false
     }
 
-    private func select(_ spot: WatchFeed.Spot) {
+    private func select(_ spot: SpotSummary) {
         pending = spot.id
         message = nil
         Task {
@@ -90,7 +121,7 @@ struct WatchSpotsView: View {
                     message = "L'iPhone n'a pas encore appliqué le changement."
                 }
             } else {
-                message = "iPhone hors de portée — le changement sera appliqué dès qu'il revient."
+                message = "iPhone hors de portée. Le changement sera appliqué dès qu'il revient."
             }
             pending = nil
         }

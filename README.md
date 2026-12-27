@@ -1,22 +1,23 @@
 # LiveXWind
 
-Vent live de la balise FFVL **Pyla / Dune du Pilat** ([balise 64](https://www.balisemeteo.com/balise.php?idBalise=64)) sur iPhone : app, widgets écran d'accueil / écran verrouillé, et activité en direct (Dynamic Island).
+Le vent de tes spots sur iPhone et Apple Watch : app, carte, widgets, complication et activité en direct (Dynamic Island).
 
 ## Ce que ça fait
 
 - **Plusieurs balises, cinq sources** : FFVL (balisemeteo.com, France), Wind Morbihan (baie de
   Quiberon), Windguru (le monde entier, dont Tarifa / Campo de Futbol), Meteo.cat (réseau XEMA de
   Catalogne, dont Àger) et KWind (stations de la communauté kite, relevé à la minute).
-  On bascule d'un spot à l'autre depuis le titre. Le serveur relève toutes les balises suivies ;
-  seule celle qui est sélectionnée déclenche l'activité en direct et les alertes.
-- **Vue d'ensemble** : l'onglet *Mes spots* liste les balises suivies avec leur vent du moment,
-  direction, rafales et mini-courbe — six tiennent dans un écran.
+  Le serveur relève toutes les balises suivies et surveille les seuils de chacune.
+- **Mes spots** : les balises suivies et leur vent, celles qui ne disent rien rangées à part. Toucher
+  une ligne ouvre le spot, toucher son épingle le met en activité en direct : deux gestes séparés.
+- **Carte** : toutes les balises connues autour d'un point, relues toutes les minutes à l'écran.
 - **Relevé live** : vent moyen, rafales, mini, direction (rose des vents + degrés), température.
 - **Graphe d'évolution** : force moyenne, rafales, et flèches de direction sur 3 / 6 / 12 / 24 h,
   avec un curseur au doigt (glissement horizontal ; le glissement vertical laisse défiler la page).
 - **km/h ⇄ nœuds** : bascule instantanée dans l'app, et paramètre par widget (appui long → *Modifier le widget*).
 - **Widgets** : petit, moyen, grand, plus rectangulaire / circulaire / inline sur l'écran verrouillé.
-- **Activité en direct** : vent sur l'écran verrouillé et l'île dynamique, avec mini-courbe.
+- **Activité en direct** : le vent d'**un** spot épinglé à la main, sur l'écran verrouillé et l'île
+  dynamique. Consulter un autre spot n'y change rien.
 - **Alertes de seuil** : notification quand le vent franchit un seuil haut (ça monte) ou retombe sous
   un seuil bas, au choix sur le vent moyen ou les rafales, avec plage horaire et anti-spam.
   Les seuils sont comparés sur la valeur **affichée** (13 nds réglés = 13 nds lus), sinon un arrondi
@@ -25,6 +26,27 @@ Vent live de la balise FFVL **Pyla / Dune du Pilat** ([balise 64](https://www.ba
   (relèvement ± ouverture), pour ne pas surveiller une rotation attendue.
   Elles sont évaluées à chaque relevé lu par l'app et à chaque réveil `BGAppRefreshTask` —
   iOS fixe la cadence de ces réveils, une alerte peut donc arriver au relevé suivant.
+
+## Ce que vaut un relevé
+
+Quatre états, une seule règle, écrite deux fois à l'identique (`feed/freshness.py` pour le serveur,
+`Shared/Freshness.swift` pour l'app, le widget et la montre) :
+
+| État | Ce que ça veut dire | À l'écran |
+|---|---|---|
+| en direct | relevé plus jeune que le silence normal de la balise | plein, coloré |
+| pas actualisé | notre copie a vieilli, personne n'a relu la balise depuis | contour, horloge |
+| hors ligne | on vient de la relire, elle ne publie plus | gris, sans chiffre |
+| aucun relevé | rien n'a jamais été lu | point creux |
+
+« Hors ligne » accuse la balise : il n'est dit qu'après l'avoir relue, et ne tient qu'un quart
+d'heure. Les deux heures (celle du relevé, `t`, et celle de la dernière lecture réussie, `checkedAt`)
+voyagent donc toujours ensemble.
+
+App ouverte, `Shared/RefreshPolicy.swift` relit chaque balise à l'heure où son prochain relevé est
+attendu, et de moins en moins souvent quand elle s'avère muette. Les sources (lecture directe,
+serveur, miroir public) sont interrogées **ensemble** et fondues au fur et à mesure par
+`Shared/SnapshotAssembly.swift` : l'écran n'attend pas la plus lente.
 
 ## Rythme de mise à jour
 
@@ -114,8 +136,14 @@ port 7110, joint depuis l'iPhone par Tailscale : `http://100.117.213.59:7110`). 
 
 - **API d'enregistrement** — l'app y dépose son token d'activité en direct, son token
   *push-to-start* (iOS 17.2+), son token d'appareil et ses seuils d'alerte.
-- **Pousseur** — il suit la balise et, dès qu'un relevé tombe, envoie l'update de l'activité
-  en direct, relance celle-ci si iOS l'a coupée (limite de 8 h), et envoie l'alerte de seuil.
+- **Pousseur** : dès qu'un relevé tombe, il met à jour l'activité en direct du spot épinglé
+  (`feed/activity.py`), la relance avant la limite de 8 h d'iOS, et envoie les alertes de seuil. Une
+  activité balayée à la main n'est pas relancée.
+- **Relève à la demande** : `/api/wind` relit la balise si un relevé est attendu, `/api/overview`
+  donne tous les spots d'un coup, `/api/map` toutes les balises autour d'un point.
+
+windguru refuse une adresse qui l'interroge en rafale. Tous les appels passent donc par
+`feed/windguru.py`, qui les espace, les compte, et se tait de plus en plus longtemps après un refus.
 
 Résultat : l'activité en direct et les alertes ne dépendent plus des réveils en arrière-plan
 d'iOS. Hors Tailscale, l'app le détecte et repasse en notifications locales.
@@ -129,7 +157,8 @@ Le JWT ES256 est signé directement avec `cryptography` — pas de dépendance P
 App/        app SwiftUI (dial, graphe, activité en direct, réveil BGTask)
 Widget/     extension WidgetKit + activité en direct
 Shared/     modèles, client balise, vues partagées, intent de configuration
-feed/       sources de données Python (une par site) + cadence.py (mesure et allègement)
+feed/       sources de données Python (une par site), cadence, fraîcheur, planning des relèves
+tests/      Python (parseurs, serveur), Swift (règles de fraîcheur), captures d'écran en simulateur
 server/     API d'enregistrement + pousseur APNs (systemd)
 fastlane/   build signé + upload TestFlight
 docs/       flux JSON publié sur GitHub Pages
@@ -139,7 +168,8 @@ Le projet Xcode est généré par [XcodeGen](https://github.com/yonaskolb/XcodeG
 
 ## Build & livraison
 
-- `Build (contrôle sans signature)` : compile à chaque push sur `main`.
+- `Build (contrôle sans signature)` : compile à chaque push sur `main`. Sur une pull request, lance
+  aussi l'app en démonstration (`App/Demo.swift`) et publie une capture de chaque écran.
 - `TestFlight` : lancement manuel (`Actions > TestFlight > Run workflow`), build signé via `match` + upload.
 
 Secrets requis : `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `MATCH_PASSWORD`.

@@ -19,7 +19,7 @@ final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDeleg
 
         var errorDescription: String? {
             switch self {
-            case .denied: return "Localisation refusée — Réglages > LiveXWind > Position"
+            case .denied: return "Localisation refusée : Réglages > LiveXWind > Position"
             case .unavailable: return "Position indisponible"
             }
         }

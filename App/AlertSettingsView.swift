@@ -21,7 +21,7 @@ struct AlertSettingsView: View {
                         }
                     ))
                     if store.alerts.enabled && !store.notificationsAuthorized {
-                        Label("Notifications refusées — active-les dans Réglages > LiveXWind",
+                        Label("Notifications refusées : active-les dans Réglages > LiveXWind",
                               systemImage: "exclamationmark.triangle")
                             .font(.caption).foregroundStyle(.orange)
                     }
@@ -98,7 +98,7 @@ struct AlertSettingsView: View {
                 } header: {
                     Text("Quand")
                 } footer: {
-                    Text("Les alertes sont évaluées à chaque relevé lu par l'app, y compris lors des réveils en arrière-plan — iOS en fixe la cadence, une alerte peut donc arriver au relevé suivant.")
+                    Text("Les alertes sont évaluées à chaque relevé lu par l'app, y compris lors des réveils en arrière-plan. iOS en fixe la cadence : une alerte peut donc arriver au relevé suivant.")
                 }
 
                 Section {
@@ -120,7 +120,7 @@ struct AlertSettingsView: View {
                 } header: {
                     Text("Serveur de push")
                 } footer: {
-                    Text("Quand le serveur répond, c'est lui qui envoie les alertes par APNs et qui met à jour l'activité en direct — l'app n'a pas besoin d'être ouverte. Hors Tailscale, l'app repasse en notifications locales.")
+                    Text("Quand le serveur répond, c'est lui qui envoie les alertes par APNs et qui met à jour l'activité en direct, sans que l'app soit ouverte. Hors Tailscale, l'app repasse en notifications locales.")
                 }
             }
             .safeAreaInset(edge: .bottom) { EmptyView() }

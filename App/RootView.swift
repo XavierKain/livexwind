@@ -26,10 +26,13 @@ struct RootView: View {
             // Le relevé d'abord : c'est ce qu'on regarde en ouvrant l'app. Le
             // reste (iCloud, poignée de main du serveur, seuils) suit.
             if scenePhase == .active { store.resume() }
-            await store.refreshNotificationStatus()
             store.adoptCloudState()
-            await store.checkServer()
-            await Demo.play(on: store)
+            // Ensemble : aucun n'a besoin de l'autre, et un seul qui traîne
+            // retardait toute la file.
+            async let notifications: Void = store.refreshNotificationStatus()
+            async let server: Void = store.checkServer()
+            async let demo: Void = Demo.play(on: store)
+            _ = await (notifications, server, demo)
         }
         .onChange(of: scenePhase) { _, phase in
             // Rien sur `.inactive` : tirer le centre de notifications ou recevoir

@@ -65,19 +65,23 @@ struct SpotsOverviewView: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) {
+            // Des piles et non des `Label` : dans une liste, ceux-ci réservent une
+            // colonne à leur icône, et le texte n'avait plus la place de tenir.
+            HStack(spacing: 12) {
                 ForEach([Freshness.live, .outdated, .offline, .unknown], id: \.self) { state in
                     let count = store.catalog.balises.filter { freshness($0) == state }.count
                     if count > 0 {
-                        Label("\(count) \(state.label.lowercased())", systemImage: state.symbol)
-                            .foregroundStyle(state.tint)
+                        HStack(spacing: 4) {
+                            Circle().fill(state.tint).frame(width: 7, height: 7)
+                            Text("\(count) \(state.label.lowercased())")
+                        }
+                        .foregroundStyle(state == .live ? Color.primary : state.tint)
                     }
                 }
             }
-            .font(.caption.weight(.semibold))
-            .labelStyle(.titleAndIcon)
+            .font(.caption.weight(.medium))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.75)
 
             if let pinned = store.pinnedBalise {
                 HStack(spacing: 10) {
@@ -98,14 +102,22 @@ struct SpotsOverviewView: View {
                 .padding(12)
                 .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
             } else {
-                Label("Touche une épingle pour garder un spot sur l'écran verrouillé.", systemImage: "pin")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 5) {
+                    Image(systemName: "pin")
+                    Text("Épingle un spot pour le garder sur l'écran verrouillé")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
 
             if let error = store.liveActivity.lastError {
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .font(.caption).foregroundStyle(.orange)
+                HStack(alignment: .top, spacing: 5) {
+                    Image(systemName: "exclamationmark.triangle")
+                    Text(error).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.caption).foregroundStyle(.orange)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

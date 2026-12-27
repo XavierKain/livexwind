@@ -45,6 +45,16 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refreshNow() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    let isPinned = store.isPinned(store.balise)
+                    Button {
+                        Task { await store.toggleActivity(for: store.balise) }
+                    } label: {
+                        Image(systemName: isPinned ? "pin.fill" : "pin")
+                    }
+                    .accessibilityLabel(isPinned ? "Arrêter l'activité en direct"
+                                        : "Mettre ce spot en activité en direct")
+                }
                 ToolbarItem(placement: .principal) { titre }
                 ToolbarItem(placement: .topBarTrailing) {
                     Link(destination: store.balise.pageURL) {

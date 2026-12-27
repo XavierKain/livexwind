@@ -34,6 +34,11 @@ jobs:
                  Shared/WindModels.swift Shared/Balise.swift tests/swift/main.swift -o "$RUNNER_TEMP/regles"
           "$RUNNER_TEMP/regles"
 
+      # Pendant la compilation, pour ne pas l'attendre ensuite.
+      - name: Démarrer le simulateur
+        if: github.event_name != 'push'
+        run: tests/captures.sh demarrer
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -69,6 +74,7 @@ jobs:
       # de quoi voir le rendu avant de publier, sans appareil sous la main.
       - name: Captures d'écran
         if: github.event_name != 'push'
+        timeout-minutes: 12
         run: tests/captures.sh build/dd/Build/Products/Debug-iphonesimulator/LiveXWind.app build/captures
 
       - uses: actions/upload-artifact@v4

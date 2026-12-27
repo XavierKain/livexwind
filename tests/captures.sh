@@ -1,36 +1,39 @@
 #!/bin/bash
 # Lance l'app en démonstration dans un simulateur et photographie chaque écran.
-#   tests/captures.sh chemin/LiveXWind.app dossier/de/sortie
+#   tests/captures.sh demarrer                      démarre le simulateur, sans attendre
+#   tests/captures.sh chemin/LiveXWind.app sortie   photographie
 set -euo pipefail
+bundle=com.xavierkain.livexwind
+device=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+
+if [ "$1" = demarrer ]; then
+  xcrun simctl boot "$device"
+  exit 0
+fi
+
 app=$1
 out=$2
-bundle=com.xavierkain.livexwind
 mkdir -p "$out"
-
-device=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
-xcrun simctl list devices | grep "$device"
-xcrun simctl bootstatus "$device" -b
+xcrun simctl bootstatus "$device" -b | tail -2
 xcrun simctl status_bar "$device" override --time 14:32 --batteryState charged --batteryLevel 100
 xcrun simctl install "$device" "$app"
 
-shoot() { # nom, apparence, écran de démonstration, attente
-  xcrun simctl ui "$device" appearance "$2"
+launch() { # apparence, écran de démonstration
+  xcrun simctl ui "$device" appearance "$1"
   xcrun simctl terminate "$device" "$bundle" 2>/dev/null || true
-  xcrun simctl launch "$device" "$bundle" -demo "$3"
-  sleep "$4"
-  xcrun simctl io "$device" screenshot "$out/$1.png"
+  xcrun simctl launch "$device" "$bundle" -demo "$2" -AppleLanguages "(fr)" -AppleLocale fr_FR
 }
+photo() { xcrun simctl io "$device" screenshot "$out/$1.png" 2>/dev/null; echo "$1"; }
 
-shoot 0-chauffe light detail 25
-rm "$out/0-chauffe.png"
-shoot 1-direct light detail 8
-shoot 2-hors-ligne light offline 8
-shoot 3-spots-clair light spots 8
-shoot 4-spots-sombre dark spots 8
-shoot 5-carte light map 20
-shoot 6-epingle dark activity 12
+launch light detail; sleep 12          # premier lancement, toujours lent
+launch light detail; sleep 4; photo 1-direct
+launch light offline; sleep 4; photo 2-hors-ligne
+launch light spots; sleep 4; photo 3-spots-clair
+launch dark spots; sleep 4; photo 4-spots-sombre
+launch light map; sleep 12; photo 5-carte
+launch dark activity; sleep 8; photo 6-epingle
 
-# Le même spot doit rester dans l'île dynamique alors que l'app en affiche un autre.
-xcrun simctl launch "$device" com.apple.Preferences
-sleep 6
-xcrun simctl io "$device" screenshot "$out/7-ile.png"
+# L'app fermée, l'île dynamique doit montrer le spot épinglé, pas le dernier consulté.
+xcrun simctl terminate "$device" "$bundle"; sleep 4; photo 7-ile
+xcrun simctl spawn "$device" log show --last 2m --style compact \
+  --predicate 'process == "LiveXWind" AND messageType >= 16' 2>/dev/null | tail -15 || true

@@ -11,6 +11,28 @@ struct WindguruClient: Sendable {
     private static let base = "https://www.windguru.cz/int/iapi.php"
     private static let knotToKmh = 1.852
 
+    /// Espace les appels. Une vingtaine de requêtes parties ensemble ont suffi à
+    /// faire refuser notre serveur : la liste des spots n'a pas à prendre ce
+    /// risque avec l'adresse du téléphone.
+    private actor Pace {
+        private var nextSlot = Date.distantPast
+
+        func turn() async {
+            let slot = max(Date(), nextSlot)
+            nextSlot = slot.addingTimeInterval(0.6)
+            let wait = slot.timeIntervalSinceNow
+            if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+        }
+    }
+
+    private static let pace = Pace()
+
+    private func load(_ query: String, timeout: TimeInterval = 12) async throws -> Data {
+        await Self.pace.turn()
+        try Task.checkCancellation()
+        return try await URLSession.shared.data(for: request(query, timeout: timeout)).0
+    }
+
     private func request(_ query: String, timeout: TimeInterval = 12) -> URLRequest {
         var request = URLRequest(url: URL(string: "\(Self.base)?\(query)")!)
         request.timeoutInterval = timeout
@@ -22,8 +44,7 @@ struct WindguruClient: Sendable {
 
     /// Fiche de la station — sert aussi à vérifier qu'un identifiant existe.
     func station(id: Int) async throws -> Balise {
-        let (data, _) = try await URLSession.shared
-            .data(for: request("q=station&id_station=\(id)&weather=false"))
+        let data = try await load("q=station&id_station=\(id)&weather=false")
         guard let info = try? JSONDecoder().decode(StationPayload.self, from: data),
               let stationID = info.id_station else {
             throw WindError.unknownBalise
@@ -34,8 +55,7 @@ struct WindguruClient: Sendable {
     }
 
     func latest(id: Int) async throws -> WindReading {
-        let (data, _) = try await URLSession.shared
-            .data(for: request("q=station_data_current&id_station=\(id)"))
+        let data = try await load("q=station_data_current&id_station=\(id)")
         guard let row = try? JSONDecoder().decode(CurrentPayload.self, from: data),
               let reading = row.reading else {
             throw WindError.masked
@@ -62,7 +82,7 @@ struct WindguruClient: Sendable {
         // ce qu'on n'affiche pas. L'horodatage est toujours inclus d'office.
         let query = "q=station_data&id_station=\(id)&from=\(from)&to=\(to)"
             + "&avg_minutes=\(step)&vars=wind_avg,wind_max,wind_min,wind_direction,temperature"
-        let (data, _) = try await URLSession.shared.data(for: request(query, timeout: 25))
+        let data = try await load(query, timeout: 25)
         let series = try JSONDecoder().decode(SeriesPayload.self, from: data)
         return series.readings
     }

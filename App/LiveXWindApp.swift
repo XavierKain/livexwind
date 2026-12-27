@@ -42,11 +42,27 @@ enum BackgroundRefresh {
     private static func handle(_ task: BGAppRefreshTask) {
         schedule()
         let work = Task { @MainActor in
-            let snapshot = await BaliseClient.current.loadSnapshot()
-            let unit = SharedStore.shared.unit
-            await LiveActivityManager().push(snapshot: snapshot, unit: unit)
-            if !SharedStore.shared.serverHandlesAlerts {
-                await NotificationManager.evaluateAndNotify(snapshot: snapshot, unit: unit)
+            let store = SharedStore.shared
+            let catalog = store.catalog
+            let activity = LiveActivityManager.shared
+            // La balise affichée, et celle de l'activité en direct : ce ne sont
+            // pas forcément les mêmes, et chacune garde son propre relevé.
+            let wanted = catalog.balises.filter {
+                $0.key == catalog.selectedKey || $0.key == activity.pinnedKey
+            }
+            for balise in wanted {
+                let snapshot = await BaliseClient(balise: balise).loadSnapshot()
+                guard snapshot.hasReading, !Task.isCancelled else { continue }
+                if balise.key == activity.pinnedKey {
+                    await activity.update(
+                        with: snapshot, unit: store.unit,
+                        secondaries: store.activitySecondaries
+                            .filter { $0 != balise.key }
+                            .compactMap { store.loadSnapshot(key: $0) })
+                }
+                if !store.serverHandlesAlerts || snapshot.alertsAreBlind {
+                    await NotificationManager.evaluateAndNotify(snapshot: snapshot, unit: store.unit)
+                }
             }
             WidgetCenter.shared.reloadAllTimelines()
             task.setTaskCompleted(success: true)

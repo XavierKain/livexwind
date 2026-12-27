@@ -10,10 +10,16 @@ struct WindLiveActivity: Widget {
                 // à 0,55 le blanc traversait et le texte devenait illisible.
                 .activityBackgroundTint(Color.black.opacity(0.95))
                 .activitySystemActionForegroundColor(.white)
+                .widgetURL(context.attributes.baliseKey.flatMap(AppConfig.spotURL))
         } dynamicIsland: { context in
             let state = context.state
             let unit = state.unit
-            let color = WindPalette.color(kmh: state.averageKmh)
+            // iOS redessine l'activité à l'heure de péremption. Sans en tenir
+            // compte, une balise tue depuis deux heures gardait son chiffre en
+            // couleur, comme si le vent venait d'être mesuré.
+            let isStale = context.isStale
+            let color = isStale ? Color.gray : WindPalette.color(kmh: state.averageKmh)
+            let gustColor = isStale ? Color.gray : Color.orange
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -48,7 +54,7 @@ struct WindLiveActivity: Widget {
                             .lineLimit(1)
                         Text("\(unit.format(kmh: state.gustKmh)) \(unit.shortSymbol)")
                             .font(.system(size: 20, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(gustColor)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -75,9 +81,8 @@ struct WindLiveActivity: Widget {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                             Spacer(minLength: 4)
-                            Text(state.readingDate, style: .time)
+                            ReadingTime(date: state.readingDate, isStale: isStale)
                                 .font(.system(size: 10))
-                                .foregroundStyle(.secondary)
                                 .fixedSize()
                         }
                         WindSparkline(values: state.trendKmh, color: color)
@@ -89,10 +94,15 @@ struct WindLiveActivity: Widget {
                 // dans la barre des menus : sans ces garde-fous, SwiftUI rogne
                 // le chiffre plutôt que la flèche, et « 12 » devient « 1… ».
                 HStack(spacing: 1) {
-                    WindArrow(degrees: state.directionDegrees, color: color)
-                        .frame(width: 9, height: 9)
+                    if isStale {
+                        Image(systemName: "clock").font(.system(size: 9, weight: .bold)).foregroundStyle(color)
+                    } else {
+                        WindArrow(degrees: state.directionDegrees, color: color)
+                            .frame(width: 9, height: 9)
+                    }
                     Text(unit.format(kmh: state.averageKmh))
                         .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(isStale ? Color.gray : Color.primary)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -101,13 +111,13 @@ struct WindLiveActivity: Widget {
             } compactTrailing: {
                 Text(unit.format(kmh: state.gustKmh))
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(gustColor)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             } minimal: {
                 // Emplacement partagé avec une autre activité : il n'y tient que
-                // deux éléments. On garde la force et la direction — la rafale
+                // deux éléments. On garde la force et la direction : la rafale
                 // ne rentre pas, et un chiffre sans direction ne dit rien.
                 HStack(spacing: 1) {
                     Text(unit.format(kmh: state.averageKmh))
@@ -122,25 +132,45 @@ struct WindLiveActivity: Widget {
                 }
             }
             .keylineTint(color)
-            .widgetURL(AppConfig.pageURL(balise: context.attributes.baliseID))
+            .widgetURL(context.attributes.baliseKey.flatMap(AppConfig.spotURL))
         }
         // Sans ça, l'Apple Watch se rabat sur la vue compacte de l'île dynamique
         // et n'affiche presque rien dans la pile intelligente.
         .supplementalActivityFamilies([.small])
     }
+}
 
+/// L'heure du relevé, et ce qu'elle vaut : en orange avec une horloge dès que ce
+/// n'est plus le vent du moment.
+private struct ReadingTime: View {
+    let date: Date
+    let isStale: Bool
+
+    var body: some View {
+        HStack(spacing: 3) {
+            if isStale {
+                Image(systemName: "clock")
+                Text("relevé de")
+            }
+            Text(date, style: .time)
+        }
+        .foregroundStyle(isStale ? Color.orange : Color.secondary)
+        .lineLimit(1)
+    }
 }
 
 /// Contenu de l'activité en direct, décliné selon l'endroit où il s'affiche :
 /// pleine largeur sur l'écran verrouillé de l'iPhone, plus resserré dans la pile
-/// intelligente de l'Apple Watch — mais avec les mêmes informations.
+/// intelligente de l'Apple Watch, avec les mêmes informations.
 struct LiveActivityContent: View {
     @Environment(\.activityFamily) private var family
     let context: ActivityViewContext<WindActivityAttributes>
 
     private var state: WindActivityAttributes.ContentState { context.state }
     private var unit: WindUnit { state.unit }
-    private var color: Color { WindPalette.color(kmh: state.averageKmh) }
+    private var color: Color {
+        context.isStale ? .gray : WindPalette.color(kmh: state.averageKmh)
+    }
 
     var body: some View {
         switch family {
@@ -161,8 +191,8 @@ struct LiveActivityContent: View {
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
             Spacer()
-            Text(state.readingDate, style: .time)
-                .font(.caption2).foregroundStyle(.secondary)
+            ReadingTime(date: state.readingDate, isStale: context.isStale)
+                .font(.caption2)
         }
     }
 
@@ -218,7 +248,8 @@ struct LiveActivityContent: View {
     }
 
     private func ligneSecondaire(index: Int, other: WindActivityAttributes.SecondaryWind) -> some View {
-        let teinte: Color = other.isOffline ? .secondary : WindPalette.color(kmh: other.averageKmh)
+        let teinte: Color = other.isOffline ? .secondary
+            : context.isStale ? .gray : WindPalette.color(kmh: other.averageKmh)
         return HStack(spacing: 6) {
             Text("\(index)")
                 .font(.system(size: 9, weight: .bold, design: .rounded))
@@ -242,7 +273,7 @@ struct LiveActivityContent: View {
                         .foregroundStyle(teinte)
                     Text("/ \(unit.format(kmh: other.gustKmh))")
                         .font(.system(size: 10))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(context.isStale ? Color.gray : Color.orange)
                 }
             }
         }
@@ -264,7 +295,7 @@ struct LiveActivityContent: View {
             if let others = state.secondaries, !others.isEmpty {
                 // Une seule ligne, très condensée : la carte de la pile
                 // intelligente est basse.
-                Text(others.map { "\($0.name.prefix(9)) \(unit.format(kmh: $0.averageKmh))" }
+                Text(others.map { "\($0.name.prefix(9)) \($0.isOffline ? "—" : unit.format(kmh: $0.averageKmh))" }
                         .joined(separator: " · "))
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)

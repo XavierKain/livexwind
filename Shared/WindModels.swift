@@ -123,8 +123,23 @@ struct WindSnapshot: Codable, Hashable, Sendable {
         )
     }
 
+    /// Vignette de la galerie de widgets : là, et là seulement, des chiffres
+    /// d'exemple sont à leur place.
+    static var sample: WindSnapshot {
+        var sample = placeholder()
+        sample.isPlaceholder = nil
+        return sample
+    }
+
     /// Vrai quand ce qu'on affiche vient vraiment de la balise.
     var hasReading: Bool { isPlaceholder != true }
+
+    /// Ce que vaut ce relevé : la question que pose chaque écran avant d'afficher
+    /// un chiffre. `fetchedAt` est l'heure de la dernière lecture réussie.
+    func freshness(at now: Date = .now) -> Freshness {
+        Freshness.judge(readingAt: hasReading ? current.date : nil,
+                        observedAt: fetchedAt, limit: silenceLimit, now: now)
+    }
 
     /// Prochaine publication attendue, d'après la cadence propre à la balise.
     var nextExpectedUpdate: Date {
@@ -138,40 +153,12 @@ struct WindSnapshot: Codable, Hashable, Sendable {
         return minutes <= 1 ? "toutes les minutes" : "toutes les \(minutes) min"
     }
 
-    /// Âge du dernier relevé.
-    var age: TimeInterval { Date().timeIntervalSince(current.date) }
-
     /// Silence toléré avant de considérer que la balise ne publie plus.
     ///
     /// Le serveur le mesure sur son plus grand écart récent. À défaut — flux
     /// d'avant cette mesure — on retombe sur deux fois la cadence, ce qui reste
     /// juste pour une station régulière.
     var silenceLimit: TimeInterval { silenceSeconds ?? periodSeconds * 2 + 60 }
-
-    /// À cette date, le relevé n'est plus le vent du moment.
-    ///
-    /// Une station qui publie toutes les 4 min et n'a rien envoyé depuis un
-    /// quart d'heure est débranchée ou en panne — mieux vaut griser sa valeur
-    /// que la laisser passer pour le vent actuel.
-    func isStale(at date: Date = Date()) -> Bool {
-        // Une maquette n'est le vent d'aucun moment : widget, complication et
-        // montre s'en remettent à ceci pour afficher un tiret plutôt que ses
-        // chiffres inventés.
-        guard hasReading else { return true }
-        return date.timeIntervalSince(current.date) > silenceLimit
-    }
-
-    /// Balise muette — verdict rendu à l'instant où on l'a lue, pas maintenant.
-    ///
-    /// La nuance compte : une app rouverte au bout de deux heures affiche un
-    /// relevé de deux heures, ce qui ne dit rien de la balise. Comparer à
-    /// `fetchedAt` répond à la bonne question — quand on a regardé, publiait-elle ?
-    /// — et la réponse ne se dégrade plus toute seule pendant que l'app dort.
-    var isOffline: Bool { isStale(at: fetchedAt) }
-
-    /// Notre copie a vieilli, et on n'a pas encore relu la balise. Ce n'est pas
-    /// un verdict sur elle : ça s'annonce « actualisation… », pas « hors ligne ».
-    var isOutdated: Bool { isStale() && !isOffline }
 
     /// On lit cette balise, le serveur non.
     ///
@@ -181,7 +168,7 @@ struct WindSnapshot: Codable, Hashable, Sendable {
     /// IP — et rien ne le disait. Un seuil armé qui ne peut pas se déclencher
     /// doit l'annoncer, sinon on compte dessus pour rien.
     var alertsAreBlind: Bool {
-        guard let serverSeenAt, !isStale() else { return false }
+        guard let serverSeenAt, freshness() == .live else { return false }
         return Date().timeIntervalSince(serverSeenAt) > max(silenceLimit * 3, 3600)
     }
 
@@ -191,14 +178,6 @@ struct WindSnapshot: Codable, Hashable, Sendable {
         let hours = Int(Date().timeIntervalSince(serverSeenAt) / 3600)
         if hours < 48 { return "le serveur ne la reçoit plus depuis \(max(1, hours)) h" }
         return "le serveur ne la reçoit plus depuis \(hours / 24) jours"
-    }
-
-    /// « hors ligne depuis 23 min », « hors ligne depuis 3 h ».
-    var offlineText: String {
-        let minutes = Int(age / 60)
-        if minutes < 60 { return "hors ligne depuis \(max(1, minutes)) min" }
-        let hours = minutes / 60
-        return hours < 48 ? "hors ligne depuis \(hours) h" : "hors ligne"
     }
 
     /// Relevés de la fenêtre demandée. Sur une station lente, une fenêtre

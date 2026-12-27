@@ -21,7 +21,7 @@ struct AlertSettingsView: View {
                         }
                     ))
                     if store.alerts.enabled && !store.notificationsAuthorized {
-                        Label("Notifications refusées — active-les dans Réglages > LiveXWind",
+                        Label("Notifications refusées : active-les dans Réglages > LiveXWind",
                               systemImage: "exclamationmark.triangle")
                             .font(.caption).foregroundStyle(.orange)
                     }

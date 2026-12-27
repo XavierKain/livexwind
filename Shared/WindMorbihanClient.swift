@@ -40,12 +40,17 @@ struct WindMorbihanClient: Sendable {
     // MARK: Relevé
 
     func latest(id: Int) async throws -> WindReading {
+        guard let reading = try await latestAll()[id] else { throw WindError.masked }
+        return reading
+    }
+
+    /// Dernier relevé de tous les capteurs : c'est le même fichier.
+    func latestAll() async throws -> [Int: WindReading] {
         let (data, _) = try await URLSession.shared.data(for: request(Self.latestURL))
         let rows = try JSONDecoder().decode([LatestRow].self, from: data)
-        guard let row = rows.first(where: { $0.nid == id }), let reading = row.reading else {
-            throw WindError.masked
+        return rows.reduce(into: [:]) { found, row in
+            if let reading = row.reading { found[row.nid] = reading }
         }
-        return reading
     }
 
     // MARK: Décodage

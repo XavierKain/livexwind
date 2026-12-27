@@ -17,11 +17,6 @@ struct BaliseClient: Sendable {
         self.balise = balise
     }
 
-    /// Client pointant sur la balise actuellement sélectionnée.
-    static var current: BaliseClient {
-        BaliseClient(balise: SharedStore.shared.catalog.selected)
-    }
-
     private var feedURL: URL { AppConfig.feedURL(key: balise.key) }
 
     private func makeSession() -> URLSession {
@@ -113,9 +108,11 @@ struct BaliseClient: Sendable {
 
         var request = URLRequest(url: url)
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.timeoutInterval = 5
+        // Le serveur relit la balise si un relevé est attendu : on lui laisse le
+        // temps de le faire. Rien n'attend sa réponse pour s'afficher.
+        request.timeoutInterval = 10
         let (data, _) = try await URLSession.shared.data(for: request)
-        return try FeedPayload.decode(data).snapshot
+        return try FeedPayload.decode(data).snapshot(for: balise)
     }
 
     /// Miroir public : écrit à chaque relevé, joignable sans VPN.
@@ -124,7 +121,7 @@ struct BaliseClient: Sendable {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.timeoutInterval = 10
         let (data, _) = try await URLSession.shared.data(for: request)
-        return try FeedPayload.decode(data).snapshot
+        return try FeedPayload.decode(data).snapshot(for: balise)
     }
 
     /// GitHub Pages : dernier filet, si le serveur est carrément hors ligne.
@@ -133,24 +130,20 @@ struct BaliseClient: Sendable {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.timeoutInterval = 15
         let (data, _) = try await URLSession.shared.data(for: request)
-        return try FeedPayload.decode(data).snapshot
+        return try FeedPayload.decode(data).snapshot(for: balise)
     }
 
-    private func fetchHistorySource() async -> WindSnapshot? {
-        if await ServerReach.shared.isWorthTrying() {
-            do {
-                let server = try await fetchServerFeed()
-                await ServerReach.shared.note(reachable: true)
-                if !server.history.isEmpty { return server }
-            } catch {
-                // Un flux illisible — balise que le serveur ne suit pas encore —
-                // n'est pas une absence de serveur. Seule une panne de réseau
-                // vaut la peine de le faire taire.
-                await ServerReach.shared.note(reachable: !(error is URLError))
-            }
+    /// Serveur, s'il est à portée. Sinon rien, et sans l'attendre.
+    private func fetchServerIfReachable() async -> WindSnapshot? {
+        guard await ServerReach.shared.isWorthTrying() else { return nil }
+        do {
+            let feed = try await fetchServerFeed()
+            await ServerReach.shared.noteReachable()
+            return feed
+        } catch {
+            await ServerReach.shared.note(failure: error)
+            return nil
         }
-        if let mirror = try? await fetchPublicFeed(), !mirror.history.isEmpty { return mirror }
-        return try? await fetchFeed()
     }
 
     // MARK: - Historique lu en direct
@@ -191,66 +184,57 @@ struct BaliseClient: Sendable {
         }
     }
 
-    /// Deux historiques en un, sans doublon, dans l'ordre.
-    private static func merge(_ first: [WindReading], _ second: [WindReading]) -> [WindReading] {
-        guard !first.isEmpty || !second.isEmpty else { return [] }
-        var byDate: [Date: WindReading] = [:]
-        for reading in first { byDate[reading.date] = reading }
-        for reading in second { byDate[reading.date] = reading }
-        return byDate.values.sorted { $0.date < $1.date }
-    }
-
     // MARK: - Instantané complet
 
-    /// Scraping direct pour la valeur la plus fraîche, flux pour l'historique,
-    /// cache local en dernier recours.
-    func loadSnapshot() async -> WindSnapshot {
-        async let liveTask = try? await fetchCurrent()
-        async let feedTask = await fetchHistorySource()
-        let live = await liveTask
-        let feed = await feedTask
+    private enum Answer: Sendable {
+        case live(WindReading?)
+        case feed(WindSnapshot?)
+    }
+
+    /// Interroge toutes les sources **ensemble** et rend le tout.
+    ///
+    /// `onPartial` reçoit chaque progrès dès qu'il arrive. Avant, l'écran
+    /// attendait la plus lente : un site qui traîne dix secondes laissait dix
+    /// secondes de vieux chiffres, alors que le miroir avait déjà répondu.
+    func loadSnapshot(onPartial: (@Sendable (WindSnapshot) async -> Void)? = nil) async -> WindSnapshot {
         let cached = SharedStore.shared.loadSnapshot(key: balise.key)
+        var assembly = SnapshotAssembly(balise: balise, cached: cached)
+        var gotFeed = false
 
-        // On réunit au lieu de choisir : le flux du serveur et ce qu'on a
-        // accumulé ici ne se recouvrent pas toujours — c'est tout l'intérêt
-        // quand le serveur n'a plus le droit de lire la source.
-        var history = Self.merge(feed?.history ?? [], cached?.history ?? [])
-        history = Self.merge(history, await directHistory(completing: history))
-        if let live {
-            history.removeAll { abs($0.date.timeIntervalSince(live.date)) < 60 }
-            history.append(live)
+        await withTaskGroup(of: Answer.self) { group in
+            group.addTask { .live(try? await fetchCurrent()) }
+            group.addTask { .feed(await fetchServerIfReachable()) }
+            group.addTask { .feed(try? await fetchPublicFeed()) }
+
+            for await answer in group {
+                var learned = false
+                switch answer {
+                case .live(let reading?):
+                    learned = assembly.absorb(live: reading, at: .now)
+                case .feed(let feed?):
+                    gotFeed = true
+                    learned = assembly.absorb(feed: feed)
+                default:
+                    break
+                }
+                if learned, let onPartial, let partial = assembly.snapshot() {
+                    await onPartial(partial)
+                }
+            }
         }
-        history.sort { $0.date < $1.date }
-        let cutoff = Date().addingTimeInterval(-48 * 3600)
-        history = history.filter { $0.date >= cutoff }
 
-        let current = live ?? feed?.current ?? cached?.current
-        guard let current else {
-            return cached ?? WindSnapshot.placeholder(balise: balise)
+        // GitHub Pages : dernier filet, publié toutes les vingt minutes seulement.
+        if !gotFeed, !Task.isCancelled, let feed = try? await fetchFeed() {
+            assembly.absorb(feed: feed)
         }
-        // Quand a-t-on regardé cette balise pour la dernière fois ?
-        // Lecture directe réussie : maintenant. Sinon l'heure de relève du
-        // serveur, qui vient de nous répondre — dater de maintenant un relevé
-        // repris de son flux ferait passer pour muette une balise qu'il relit
-        // très bien, seulement moins souvent que nous ne rafraîchissons l'écran.
-        let observedAt = live != nil ? Date.now
-            : (feed?.fetchedAt ?? cached?.fetchedAt ?? .now)
+        if !Task.isCancelled {
+            assembly.absorb(history: await directHistory(completing: assembly.history))
+        }
 
-        let snapshot = WindSnapshot(
-            baliseID: baliseID,
-            baliseKey: balise.key,
-            baliseName: balise.name,
-            altitude: balise.altitude ?? feed?.altitude ?? cached?.altitude,
-            latitude: balise.latitude ?? feed?.latitude ?? cached?.latitude,
-            longitude: balise.longitude ?? feed?.longitude ?? cached?.longitude,
-            current: current,
-            history: history,
-            fetchedAt: observedAt,
-            periodSeconds: feed?.periodSeconds ?? cached?.periodSeconds ?? 600,
-            silenceSeconds: feed?.silenceSeconds ?? cached?.silenceSeconds,
-            serverSeenAt: feed?.serverSeenAt ?? cached?.serverSeenAt
-        )
-        SharedStore.shared.save(snapshot: snapshot)
+        guard let snapshot = assembly.snapshot() else {
+            return cached ?? .placeholder(balise: balise)
+        }
+        if !Task.isCancelled { SharedStore.shared.save(snapshot: snapshot) }
         return snapshot
     }
 }
@@ -262,7 +246,7 @@ struct BaliseClient: Sendable {
 /// public, qui porte pourtant exactement les mêmes données. On note donc son
 /// absence et on l'ignore quelques minutes, plutôt que de la redécouvrir à
 /// chaque fois.
-private actor ServerReach {
+actor ServerReach {
     static let shared = ServerReach()
     /// Assez court pour qu'un retour à la maison soit vu sans rien faire.
     private static let pause: TimeInterval = 180
@@ -275,10 +259,15 @@ private actor ServerReach {
         return true
     }
 
-    /// Joignable mais sans historique reste « joignable » : on ne le fait taire
-    /// que lorsqu'il ne répond pas du tout.
-    func note(reachable: Bool) {
-        mutedUntil = reachable ? nil : Date().addingTimeInterval(Self.pause)
+    func noteReachable() { mutedUntil = nil }
+
+    /// Seule une panne de réseau vaut la peine de le faire taire. Une réponse
+    /// illisible prouve au contraire qu'il est là, et une requête annulée ne
+    /// prouve rien : quitter l'app en pleine lecture rendait le serveur
+    /// « injoignable » pour trois minutes.
+    func note(failure error: any Error) {
+        guard let error = error as? URLError, error.code != .cancelled else { return }
+        mutedUntil = Date().addingTimeInterval(Self.pause)
     }
 }
 
@@ -411,9 +400,8 @@ enum BaliseParser {
 
 struct FeedPayload: Decodable {
     struct BaliseInfo: Decodable {
-        let id: Int
         let name: String?
-        let altitude: Int?
+        let altitude: Double?
         let lat: Double?
         let lon: Double?
     }
@@ -429,7 +417,7 @@ struct FeedPayload: Decodable {
         let lum: Double?
     }
 
-    let balise: BaliseInfo
+    let info: BaliseInfo
     let current: Sample
     let history: [Sample]
     let period: Double?
@@ -446,26 +434,30 @@ struct FeedPayload: Decodable {
     /// pas relue.
     let checkedAt: String?
 
+    private enum CodingKeys: String, CodingKey {
+        case info = "balise"
+        case current, history, period, silence, generatedAt, checkedAt
+    }
+
     static func decode(_ data: Data) throws -> FeedPayload {
         try JSONDecoder().decode(FeedPayload.self, from: data)
     }
 
-    var snapshot: WindSnapshot {
+    /// L'identité vient de la balise demandée : le flux, lui, ne porte pas sa source.
+    func snapshot(for balise: Balise) -> WindSnapshot {
         let readings = history.compactMap(Self.reading(from:)).sorted { $0.date < $1.date }
         let latest = Self.reading(from: current) ?? readings.last
-        let identity = Balise(id: balise.id, name: balise.name ?? "Balise \(balise.id)",
-                              altitude: balise.altitude, latitude: nil, longitude: nil)
         return WindSnapshot(
             baliseID: balise.id,
-            baliseKey: identity.key,
-            baliseName: identity.name,
-            altitude: balise.altitude,
-            latitude: balise.lat,
-            longitude: balise.lon,
+            baliseKey: balise.key,
+            baliseName: balise.name,
+            altitude: info.altitude.map { Int($0) },
+            latitude: info.lat,
+            longitude: info.lon,
             // Un flux sans aucun relevé n'en devient pas un : il emprunte les
             // chiffres de la maquette pour avoir une forme valide, et doit donc
             // être marqué comme tel.
-            current: latest ?? WindSnapshot.placeholder(balise: identity).current,
+            current: latest ?? WindSnapshot.placeholder(balise: balise).current,
             history: readings,
             fetchedAt: Self.stamp(checkedAt) ?? Self.stamp(generatedAt) ?? .now,
             periodSeconds: period ?? 600,
@@ -475,12 +467,15 @@ struct FeedPayload: Decodable {
         )
     }
 
-    private static func stamp(_ iso: String?) -> Date? {
+    static func stamp(_ iso: String?) -> Date? {
         iso.flatMap { ISO8601DateFormatter().date(from: $0) }
     }
 
-    private static func reading(from sample: Sample) -> WindReading? {
-        guard let t = sample.t, let date = ISO8601DateFormatter().date(from: t) else { return nil }
+    static func reading(from sample: Sample) -> WindReading? {
+        // Un horodatage sans vent n'est pas un relevé : il passerait pour un
+        // « en direct » dont tous les chiffres seraient des tirets.
+        guard let t = sample.t, let date = stamp(t),
+              sample.avg != nil || sample.gust != nil else { return nil }
         return WindReading(
             date: date,
             directionDegrees: sample.dir,

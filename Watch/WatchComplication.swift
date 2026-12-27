@@ -12,26 +12,24 @@ struct WatchEntry: TimelineEntry {
     let date: Date
     let snapshot: WindSnapshot
     let unit: WindUnit
-    /// À l'heure de cette entrée, le relevé n'est plus le vent du moment.
+    /// Ce que vaut le relevé **à l'heure de cette entrée**.
     ///
     /// Une complication ne se redessine pas toute seule entre deux
-    /// rafraîchissements, et watchOS les rationne : sans cette information
-    /// portée par la timeline, un chiffre d'il y a une heure continuait de
-    /// s'afficher comme s'il était frais jusqu'à ce qu'on la touche.
-    var isStale: Bool = false
+    /// rafraîchissements, et watchOS les rationne : c'est la timeline qui porte
+    /// le vieillissement, sinon un chiffre d'il y a une heure passait pour frais
+    /// jusqu'à ce qu'on la touche.
+    var freshness: Freshness { snapshot.freshness(at: date) }
 }
 
 struct WatchProvider: TimelineProvider {
     func placeholder(in context: Context) -> WatchEntry {
-        WatchEntry(date: .now, snapshot: .placeholder(), unit: .kmh)
+        WatchEntry(date: .now, snapshot: .sample, unit: .kmh)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WatchEntry) -> Void) {
-        let cached = SharedStore.shared.loadSnapshot(key: SharedStore.shared.catalog.selectedKey)
-        let snapshot = cached ?? .placeholder()
-        completion(WatchEntry(date: .now, snapshot: snapshot,
-                              unit: SharedStore.shared.unit,
-                              isStale: snapshot.isStale()))
+        let cached = WatchFeed.cached()
+        let snapshot = cached.snapshot.hasReading || !context.isPreview ? cached.snapshot : .sample
+        completion(WatchEntry(date: .now, snapshot: snapshot, unit: cached.unit))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchEntry>) -> Void) {
@@ -42,16 +40,14 @@ struct WatchProvider: TimelineProvider {
             let snapshot = reading.snapshot
             let now = Date()
 
-            // Deux entrées plutôt qu'une : le relevé tant qu'il vaut, puis le
-            // même en tiret à la seconde où il cesse d'être le vent du moment.
-            // C'est ce qui fait qu'une complication qu'on n'a pas touchée se
-            // démode d'elle-même au lieu d'afficher un chiffre périmé.
-            var entries = [WatchEntry(date: now, snapshot: snapshot, unit: reading.unit,
-                                      isStale: snapshot.isStale(at: now))]
-            let staleAt = snapshot.current.date.addingTimeInterval(snapshot.silenceLimit)
-            if staleAt > now {
-                entries.append(WatchEntry(date: staleAt, snapshot: snapshot,
-                                          unit: reading.unit, isStale: true))
+            // Une entrée par étape : le vent tant qu'il vaut, puis le même avec
+            // une horloge quand il a vieilli, puis un tiret quand il est trop
+            // vieux pour renseigner qui que ce soit.
+            let staleAt = snapshot.current.date.addingTimeInterval(snapshot.silenceLimit + 1)
+            let deadAt = snapshot.current.date.addingTimeInterval(
+                max(snapshot.silenceLimit, ComplicationView.usefulAge) + 1)
+            let entries = ([now] + [staleAt, deadAt].filter { $0 > now }).map {
+                WatchEntry(date: $0, snapshot: snapshot, unit: reading.unit)
             }
 
             // watchOS rationne les rafraîchissements de complication comme iOS ceux
@@ -85,16 +81,32 @@ struct ComplicationView: View {
     let entry: WatchEntry
 
     private var reading: WindReading { entry.snapshot.current }
-    /// Le verdict est porté par l'entrée, pas recalculé ici : une complication
-    /// est dessinée à l'heure de son entrée, pas à l'heure qu'il est.
-    private var isOffline: Bool { entry.isStale }
-    private var color: Color {
-        isOffline ? .secondary : WindPalette.color(kmh: reading.averageKmh)
+    /// Au-delà, un chiffre au poignet serait pris pour le vent du moment : on
+    /// n'affiche plus qu'un tiret.
+    static let usefulAge: TimeInterval = 30 * 60
+
+    private var isLive: Bool { entry.freshness == .live }
+    /// Plus rien d'utile à dire : balise muette, ou relevé trop vieux.
+    private var isBlank: Bool {
+        switch entry.freshness {
+        case .live: return false
+        case .outdated: return entry.date.timeIntervalSince(reading.date) > Self.usefulAge
+        case .offline, .unknown: return true
+        }
     }
-    /// Un tiret plutôt qu'un chiffre : au poignet, une valeur périmée serait
-    /// prise pour le vent du moment sans qu'on puisse la mettre en doute.
+    private var color: Color {
+        isBlank ? .secondary : entry.freshness.windColor(kmh: reading.averageKmh)
+    }
     private var speed: String {
-        isOffline ? "—" : entry.unit.format(kmh: reading.averageKmh)
+        isBlank ? "—" : entry.unit.format(kmh: reading.averageKmh)
+    }
+    private var gust: String {
+        isBlank ? "—" : entry.unit.format(kmh: reading.gustKmh)
+    }
+    /// L'heure du relevé remplace le secteur dès qu'il a vieilli : « 14:32 » dit
+    /// mieux qu'un gris que ce n'est pas le vent de maintenant.
+    private var caption: String {
+        isLive ? reading.compass : reading.date.formatted(date: .omitted, time: .shortened)
     }
 
     var body: some View {
@@ -102,20 +114,20 @@ struct ComplicationView: View {
         case .accessoryRectangular: rectangular
         case .accessoryCorner: corner
         case .accessoryInline:
-            Text("\(reading.compass) \(speed)/\(entry.unit.format(kmh: reading.gustKmh)) \(entry.unit.shortSymbol)")
+            Text("\(caption) \(speed)/\(gust) \(entry.unit.shortSymbol)")
         default: circular
         }
     }
 
     private var circular: some View {
-        Gauge(value: min(reading.averageKmh ?? 0, 60), in: 0...60) {
-            WindArrow(degrees: reading.directionDegrees).frame(width: 7, height: 7)
+        Gauge(value: isBlank ? 0 : min(reading.averageKmh ?? 0, 60), in: 0...60) {
+            WindArrow(degrees: isBlank ? nil : reading.directionDegrees).frame(width: 7, height: 7)
         } currentValueLabel: {
             VStack(spacing: -2) {
                 Text(speed)
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.7)
-                Text(reading.compass)
+                Text(caption)
                     .font(.system(size: 8, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
@@ -138,31 +150,38 @@ struct ComplicationView: View {
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-            WindArrow(degrees: isOffline ? nil : reading.directionDegrees, color: color)
+            WindArrow(degrees: isBlank ? nil : reading.directionDegrees, color: color)
                 .frame(width: 19, height: 19)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .widgetLabel {
             // Le vent est répété ici : le coin est au bord de l'écran, l'arc se
             // lit plus facilement d'un coup d'œil.
-            Text("\(speed) \(reading.compass) · R \(entry.unit.format(kmh: reading.gustKmh))")
+            Text("\(speed) \(caption) · R \(gust)")
         }
     }
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 3) {
-                WindArrow(degrees: reading.directionDegrees)
-                    .frame(width: 9, height: 9)
+                if isLive {
+                    WindArrow(degrees: reading.directionDegrees)
+                        .frame(width: 9, height: 9)
+                } else {
+                    Image(systemName: entry.freshness.symbol).font(.system(size: 9))
+                }
                 Text(entry.snapshot.baliseName)
                     .font(.system(size: 11, weight: .semibold))
                     .lineLimit(1)
+                if !isLive, entry.snapshot.hasReading {
+                    Text(caption).font(.system(size: 10)).foregroundStyle(.secondary)
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(speed)
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                 Text(entry.unit.shortSymbol).font(.system(size: 9))
-                Text("raf \(entry.unit.format(kmh: reading.gustKmh))").font(.system(size: 11))
+                Text("raf \(gust)").font(.system(size: 11))
             }
             WindSparkline(values: entry.snapshot.window(hours: 3).compactMap(\.averageKmh),
                           color: .primary)

@@ -1,53 +1,51 @@
 import SwiftUI
 
-/// Vue d'ensemble : toutes les balises suivies, avec leur vent du moment.
+/// Tous les spots suivis, leur vent du moment, et celui qu'on porte en activité
+/// en direct.
 ///
-/// Une ligne par spot, assez compacte pour en voir six sans faire défiler.
-/// Toucher une ligne bascule dessus et ouvre le détail.
+/// Deux gestes distincts, un par zone : toucher la ligne ouvre le spot, toucher
+/// l'épingle le met sur l'écran verrouillé. Le premier ne change jamais le second.
 struct SpotsOverviewView: View {
     @ObservedObject var store: WindStore
-    var onSelect: () -> Void
+    var onOpen: () -> Void
 
     @State private var showBalises = false
 
+    private func freshness(_ balise: Balise) -> Freshness {
+        store.snapshots[balise.key]?.freshness() ?? .unknown
+    }
+
+    private var speaking: [Balise] {
+        store.catalog.balises.filter { [.live, .outdated].contains(freshness($0)) }
+    }
+
+    private var silent: [Balise] {
+        store.catalog.balises.filter { [.offline, .unknown].contains(freshness($0)) }
+    }
+
     var body: some View {
         NavigationStack {
-            // Une `List` plutôt qu'une pile : c'est ce qui apporte le glissement
-            // pour supprimer. Retirer une balise passait jusqu'ici par l'écran
-            // d'ajout, ce qui n'avait rien d'évident.
             List {
-                ForEach(store.catalog.balises) { balise in
-                    Button {
-                        Task {
-                            await store.select(baliseID: balise.id)
-                            onSelect()
-                        }
-                    } label: {
-                        SpotRow(balise: balise,
-                                snapshot: store.overview[balise.key],
-                                unit: store.unit,
-                                isSelected: balise.id == store.catalog.selectedID,
-                                hasAlerts: store.alertBadge(for: balise))
-                    }
-                    .buttonStyle(.plain)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+                Section { summary }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-                    .swipeActions(edge: .trailing) {
-                        if store.catalog.balises.count > 1 {
-                            Button(role: .destructive) {
-                                Task { await store.removeBalise(id: balise.id) }
-                            } label: {
-                                Label("Retirer", systemImage: "trash")
-                            }
-                        }
+
+                if !speaking.isEmpty {
+                    Section { ForEach(speaking, content: row) }
+                }
+                if !silent.isEmpty {
+                    Section {
+                        ForEach(silent, content: row)
+                    } header: {
+                        Text("Sans vent à montrer")
                     }
                 }
             }
             .listStyle(.plain)
             .navigationTitle("Mes spots")
             .navigationBarTitleDisplayMode(.inline)
-            .refreshable { await store.refreshOverview(force: true) }
+            .refreshable { await store.refreshAll() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -60,105 +58,193 @@ struct SpotsOverviewView: View {
             .sheet(isPresented: $showBalises) {
                 BalisesView(store: store)
             }
-            .overlay {
-                if store.catalog.balises.count == 1 && store.overview.isEmpty {
-                    ProgressView()
+        }
+    }
+
+    // MARK: Pièces
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                ForEach([Freshness.live, .outdated, .offline, .unknown], id: \.self) { state in
+                    let count = store.catalog.balises.filter { freshness($0) == state }.count
+                    if count > 0 {
+                        Label("\(count) \(state.label.lowercased())", systemImage: state.symbol)
+                            .foregroundStyle(state.tint)
+                    }
                 }
             }
+            .font(.caption.weight(.semibold))
+            .labelStyle(.titleAndIcon)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+
+            if let pinned = store.pinnedBalise {
+                HStack(spacing: 10) {
+                    Image(systemName: "pin.fill")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("En activité en direct").font(.caption2).foregroundStyle(.secondary)
+                        Text(pinned.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    Button("Arrêter") {
+                        Task { await store.toggleActivity(for: pinned) }
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .tint(.red)
+                }
+                .foregroundStyle(Color.accentColor)
+                .padding(12)
+                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+            } else {
+                Label("Touche une épingle pour garder un spot sur l'écran verrouillé.", systemImage: "pin")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let error = store.liveActivity.lastError {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(.orange)
+            }
         }
-        .task { await store.refreshOverview() }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ balise: Balise) -> some View {
+        SpotCard(balise: balise,
+                 snapshot: store.snapshots[balise.key],
+                 unit: store.unit,
+                 isPinned: store.isPinned(balise),
+                 isShown: balise.id == store.catalog.selectedID,
+                 hasAlerts: store.hasAlerts(balise),
+                 isRefreshing: store.isRefreshing(balise),
+                 onOpen: {
+                     store.select(baliseID: balise.id)
+                     onOpen()
+                 },
+                 onPin: { Task { await store.toggleActivity(for: balise) } })
+            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .swipeActions(edge: .trailing) {
+                if store.catalog.balises.count > 1 {
+                    Button(role: .destructive) {
+                        Task { await store.removeBalise(id: balise.id) }
+                    } label: {
+                        Label("Retirer", systemImage: "trash")
+                    }
+                }
+            }
     }
 }
 
-/// Une ligne de la vue d'ensemble : direction, force, rafales, mini-courbe.
-private struct SpotRow: View {
+/// Une ligne : le vent dans son carreau, le nom, l'état en toutes lettres, la
+/// tendance, et l'épingle.
+private struct SpotCard: View {
     let balise: Balise
     let snapshot: WindSnapshot?
     let unit: WindUnit
-    let isSelected: Bool
+    let isPinned: Bool
+    let isShown: Bool
     let hasAlerts: Bool
-
-    private var reading: WindReading? { snapshot?.current }
-    /// La balise s'est tue — verdict rendu au moment de la lecture.
-    private var isOffline: Bool { snapshot?.isOffline == true }
-    /// La valeur n'est plus le vent du moment, muette ou simplement pas relue.
-    private var isStale: Bool { snapshot?.isStale() == true }
-    private var color: Color {
-        isStale ? .secondary : WindPalette.color(kmh: reading?.averageKmh)
-    }
+    let isRefreshing: Bool
+    let onOpen: () -> Void
+    let onPin: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(spacing: 2) {
-                WindArrow(degrees: reading?.directionDegrees, color: color)
-                    .frame(width: 22, height: 22)
-                Text(reading?.compass ?? "—")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(color)
-            }
-            .frame(width: 40)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(balise.name)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                HStack(spacing: 5) {
-                    if hasAlerts {
-                        // Cloche barrée quand le serveur ne reçoit plus la
-                        // balise : le seuil est bien armé, mais il ne peut pas
-                        // partir.
-                        let blind = snapshot?.alertsAreBlind == true
-                        Image(systemName: blind ? "bell.badge.slash.fill" : "bell.fill")
-                            .foregroundStyle(blind ? Color.secondary : Color.orange)
-                    }
-                    if isOffline, let snapshot {
-                        Image(systemName: "bolt.horizontal.circle")
-                        Text(snapshot.offlineText)
-                    } else {
-                        Text(balise.provider.label)
-                        if let date = reading?.date {
-                            Text("·")
-                            Text(date, style: .time)
-                        }
-                    }
-                }
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-            }
-
-            Spacer(minLength: 4)
-
-            if let history = snapshot?.window(hours: 6), history.count > 1 {
-                WindSparkline(values: history.compactMap(\.averageKmh), color: color)
-                    .frame(width: 52, height: 26)
-            }
-
-            VStack(alignment: .trailing, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(unit.format(kmh: reading?.averageKmh))
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(color)
-                    Text(unit.shortSymbol)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                }
-                Text("raf. \(unit.format(kmh: reading?.gustKmh))")
-                    .font(.system(size: 10))
-                    .foregroundStyle(isStale ? Color.secondary : Color.orange)
-            }
-            .frame(width: 78, alignment: .trailing)
+        // L'âge avance même quand aucun relevé n'arrive : c'est justement là
+        // qu'il compte.
+        TimelineView(.periodic(from: .now, by: 5)) { context in
+            content(now: context.date)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        // Valeur qui n'est plus d'actualité : toute la ligne s'estompe, y
-        // compris la mini-courbe.
-        .opacity(isStale ? 0.55 : 1)
-        .background(.quaternary.opacity(isSelected ? 0.45 : 0.22),
-                    in: RoundedRectangle(cornerRadius: 14))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(isSelected ? color.opacity(0.55) : .clear, lineWidth: 1.5)
-        )
+    }
+
+    private func content(now: Date) -> some View {
+        let freshness = snapshot?.freshness(at: now) ?? .unknown
+        return HStack(spacing: 12) {
+            Button(action: onOpen) {
+                HStack(spacing: 12) {
+                    WindTile(reading: snapshot?.current, unit: unit, freshness: freshness)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(balise.name)
+                            .font(.headline)
+                            .lineLimit(1)
+                            .foregroundStyle(freshness == .live || freshness == .outdated
+                                             ? Color.primary : Color.secondary)
+                        status(freshness, now: now)
+                        details(freshness)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button(action: onPin) {
+                Image(systemName: isPinned ? "pin.fill" : "pin")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(isPinned ? Color.white : Color.secondary)
+                    .frame(width: 40, height: 40)
+                    .background(isPinned ? Color.accentColor : Color.gray.opacity(0.16), in: Circle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isPinned ? "Arrêter l'activité en direct"
+                                : "Mettre \(balise.name) en activité en direct")
+        }
+        .padding(10)
+        .background(Color.gray.opacity(isShown ? 0.2 : 0.1),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            if isPinned {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1.5)
+            }
+        }
+    }
+
+    private func status(_ freshness: Freshness, now: Date) -> some View {
+        HStack(spacing: 5) {
+            if isRefreshing && freshness != .live {
+                ProgressView().controlSize(.mini)
+                Text("Lecture…")
+            } else {
+                Circle().fill(freshness.tint).frame(width: 7, height: 7)
+                Text(snapshot?.statusText(at: now) ?? "Aucun relevé")
+            }
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(freshness == .live ? Color.primary : freshness.tint)
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+    }
+
+    private func details(_ freshness: Freshness) -> some View {
+        HStack(spacing: 6) {
+            if hasAlerts {
+                // Cloche barrée quand le serveur ne reçoit plus la balise : le
+                // seuil est armé, mais il ne peut pas partir.
+                let blind = snapshot?.alertsAreBlind == true
+                Image(systemName: blind ? "bell.slash.fill" : "bell.fill")
+                    .foregroundStyle(blind ? Color.secondary : Color.orange)
+            }
+            switch freshness {
+            case .live, .outdated:
+                Text(snapshot?.current.compass ?? "")
+                    .fontWeight(.semibold)
+                if let history = snapshot?.window(hours: 3), history.count > 2 {
+                    WindSparkline(values: history.compactMap(\.averageKmh),
+                                  color: freshness.windColor(kmh: snapshot?.current.averageKmh))
+                        .frame(width: 70, height: 14)
+                }
+            case .offline:
+                Text("dernier relevé \(unit.format(kmh: snapshot?.current.averageKmh)) \(unit.symbol)")
+            case .unknown:
+                Text(balise.provider.label)
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
 }

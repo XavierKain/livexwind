@@ -58,17 +58,34 @@ enum WindWindowChoice: String, AppEnum {
 }
 
 
-/// Balise proposée dans la configuration du widget. La liste vient du serveur —
-/// l'extension widget n'a pas accès aux réglages de l'app (pas d'App Group).
-struct BaliseEntity: AppEntity, Identifiable, Hashable {
+/// Balise proposée dans la configuration du widget. La liste vient du serveur ou
+/// de son miroir public : l'extension n'a pas accès aux réglages de l'app (pas
+/// d'App Group).
+struct BaliseEntity: AppEntity, Identifiable, Hashable, Codable {
     var id: Int
     var name: String
-    var altitude: Int?
-    var providerRaw: String = BaliseProvider.ffvl.rawValue
+    var providerRaw: String
+    /// Code chez la source. Le numéro n'en tient pas toujours lieu : chez KWind et
+    /// meteo.cat il en est dérivé, et le widget y cherchait un flux inexistant.
+    var code: String
 
     var balise: Balise {
-        Balise(id: id, name: name, altitude: altitude,
-               provider: BaliseProvider(rawValue: providerRaw) ?? .ffvl)
+        Balise(id: id, name: name, provider: BaliseProvider(rawValue: providerRaw) ?? .ffvl, code: code)
+    }
+
+    init(_ balise: Balise) {
+        id = balise.id
+        name = balise.name
+        providerRaw = balise.provider.rawValue
+        code = balise.code
+    }
+
+    init?(_ spot: SpotSummary) {
+        guard let provider = spot.provider, let code = spot.code else { return nil }
+        id = spot.id
+        name = spot.name
+        providerRaw = provider
+        self.code = code
     }
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Balise")
@@ -76,38 +93,39 @@ struct BaliseEntity: AppEntity, Identifiable, Hashable {
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(title: "\(name)",
-                              subtitle: altitude.map { "#\(id) · \($0) m" } ?? "#\(id)")
+                              subtitle: "\((BaliseProvider(rawValue: providerRaw) ?? .ffvl).label)")
     }
-
-    static let pyla = BaliseEntity(id: Balise.pyla.id, name: Balise.pyla.name,
-                                   altitude: Balise.pyla.altitude,
-                                   providerRaw: Balise.pyla.provider.rawValue)
 }
 
 struct BaliseQuery: EntityQuery {
-    func entities(for identifiers: [Int]) async throws -> [BaliseEntity] {
-        let known = try? await ServerClient.shared.fetchBalises()
-        return identifiers.map { id in
-            if let match = known?.first(where: { $0.id == id }) {
-                return BaliseEntity(id: id, name: match.name ?? "Balise \(id)",
-                                    altitude: match.altitude,
-                                    providerRaw: match.provider ?? BaliseProvider.ffvl.rawValue)
-            }
-            return BaliseEntity(id: id, name: "Balise \(id)", altitude: nil)
+    private static let storageKey = "wind.widget.spots"
+
+    /// Spots suivis, gardés d'une fois sur l'autre. Hors réseau, le widget
+    /// remplaçait la balise choisie par la balise FFVL du même numéro.
+    private static func known() async -> [BaliseEntity] {
+        let fresh = await SpotsOverview.load().compactMap { BaliseEntity($0) }
+        guard fresh.isEmpty else {
+            UserDefaults.standard.set(try? JSONEncoder().encode(fresh), forKey: storageKey)
+            return fresh
         }
+        return UserDefaults.standard.data(forKey: storageKey)
+            .flatMap { try? JSONDecoder().decode([BaliseEntity].self, from: $0) } ?? []
+    }
+
+    func entities(for identifiers: [Int]) async throws -> [BaliseEntity] {
+        let known = await Self.known()
+        return identifiers.compactMap { id in known.first { $0.id == id } }
     }
 
     func suggestedEntities() async throws -> [BaliseEntity] {
-        guard let remote = try? await ServerClient.shared.fetchBalises(), !remote.isEmpty else {
-            return [.pyla]
-        }
-        return remote.map {
-            BaliseEntity(id: $0.id, name: $0.name ?? "Balise \($0.id)", altitude: $0.altitude,
-                         providerRaw: $0.provider ?? BaliseProvider.ffvl.rawValue)
-        }
+        let known = await Self.known()
+        return known.isEmpty ? [BaliseEntity(.pyla)] : known
     }
 
-    func defaultResult() async -> BaliseEntity? { .pyla }
+    /// Le spot affiché dans l'app.
+    func defaultResult() async -> BaliseEntity? {
+        BaliseEntity(await SelectedSpot.fetch()?.balise ?? .pyla)
+    }
 }
 
 #endif

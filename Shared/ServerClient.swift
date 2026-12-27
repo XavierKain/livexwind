@@ -37,10 +37,11 @@ struct ServerClient: Sendable {
     /// est figé au lancement, le serveur doit donc y pousser cette balise et pas
     /// celle qui se trouve affichée au moment du relevé.
     func registerActivityToken(_ token: String, kind: String, unit: WindUnit,
-                               balise: String? = nil,
+                               balise: String? = nil, activityID: String? = nil,
                                secondaries: [String] = []) async throws {
         var body: [String: Any] = ["token": token, "kind": kind, "unit": unit.rawValue]
         if let balise { body["balise"] = balise }
+        if let activityID { body["activity"] = activityID }
         if !secondaries.isEmpty { body["secondaries"] = secondaries }
         try await post("api/live-activity/register", body: body)
     }
@@ -55,8 +56,9 @@ struct ServerClient: Sendable {
 
     // MARK: Balises suivies
 
-    /// Le serveur relève toutes les balises suivies, mais ne pousse l'activité en
-    /// direct et les alertes que pour celle qui est sélectionnée.
+    /// Le serveur relève toutes les balises suivies. `selected` est celle qu'on
+    /// affiche : il la guette de près et la montre la reprend. Elle ne décide pas
+    /// de l'activité en direct, qui a son propre spot.
     func syncBalises(_ catalog: BaliseCatalog) async throws {
         let payload = catalog.balises.map {
             ["id": $0.id, "code": $0.code, "name": $0.name,
@@ -65,21 +67,13 @@ struct ServerClient: Sendable {
         try await post("api/balises", body: ["balises": payload, "selected": catalog.selectedID])
     }
 
-    struct RemoteBalise: Decodable {
-        let id: Int
-        let code: String?
-        let name: String?
-        let altitude: Int?
-        let provider: String?
-    }
-
     struct SensorHit: Decodable {
         /// Les sources à code texte (meteo.cat) renvoient une chaîne.
         let code: String?
         let name: String
         let lat: Double?
         let lon: Double?
-        let altitude: Int?
+        let altitude: Double?
         /// Distance au point cherché, présente seulement en recherche par proximité.
         let km: Double?
         let id: WindguruID?
@@ -145,8 +139,9 @@ struct ServerClient: Sendable {
             let t: String?
 
             var reading: WindReading? {
-                guard avg != nil || gust != nil else { return nil }
-                let date = t.flatMap { ISO8601DateFormatter().date(from: $0) } ?? Date()
+                // Sans heure, on ne sait pas de quand date ce vent. Le dater de
+                // maintenant le faisait passer pour du direct.
+                guard avg != nil || gust != nil, let date = FeedPayload.stamp(t) else { return nil }
                 return WindReading(date: date, directionDegrees: dir, directionLabel: nil,
                                    averageKmh: avg, gustKmh: gust, gustDirectionDegrees: nil,
                                    minKmh: nil, temperature: nil, luminosity: nil)
@@ -158,7 +153,7 @@ struct ServerClient: Sendable {
         let name: String?
         let lat: Double?
         let lon: Double?
-        let altitude: Int?
+        let altitude: Double?
         let km: Double?
         let current: Current?
         /// Heure à laquelle le serveur a obtenu ce relevé.
@@ -178,7 +173,7 @@ struct ServerClient: Sendable {
 
     /// Balises de toutes les sources autour d'un point — ce que consomme la carte.
     func mapStations(near coordinate: (latitude: Double, longitude: Double),
-                     radiusKm: Double) async throws -> [MapHit] {
+                     radiusKm: Double) async throws -> MapAnswer {
         guard let baseURL else { throw ServerError.notConfigured }
         var components = URLComponents(url: baseURL.appendingPathComponent("api/map"),
                                        resolvingAgainstBaseURL: false)
@@ -190,18 +185,14 @@ struct ServerClient: Sendable {
         request.timeoutInterval = 12
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, _) = try await URLSession.shared.data(for: request)
-        struct Payload: Decodable { let stations: [MapHit] }
-        return try JSONDecoder().decode(Payload.self, from: data).stations
+        return try JSONDecoder().decode(MapAnswer.self, from: data)
     }
 
-    func fetchBalises() async throws -> [RemoteBalise] {
-        guard let baseURL else { throw ServerError.notConfigured }
-        var request = URLRequest(url: baseURL.appendingPathComponent("api/balises"))
-        request.timeoutInterval = 6
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        let (data, _) = try await URLSession.shared.data(for: request)
-        struct Payload: Decodable { let balises: [RemoteBalise] }
-        return try JSONDecoder().decode(Payload.self, from: data).balises
+    struct MapAnswer: Decodable {
+        let stations: [MapHit]
+        /// Lectures encore en route côté serveur : redemander d'ici quelques
+        /// secondes complétera la carte.
+        let pending: Int?
     }
 
     // MARK: Seuils

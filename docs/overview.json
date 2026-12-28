@@ -1,85 +1,6 @@
 {
- "publishedAt": "2026-12-28T14:42:12Z",
+ "publishedAt": "2026-12-28T15:02:15Z",
  "spots": [
-  {
-   "key": "ffvl-64",
-   "id": 64,
-   "name": "Pyla Pilat",
-   "provider": "ffvl",
-   "code": "64",
-   "altitude": 55,
-   "lat": 44.576116,
-   "lon": -1.224723,
-   "current": {
-    "t": "2026-12-28T14:33:00Z",
-    "dir": 336,
-    "dirLabel": "NNO",
-    "avg": 14.0,
-    "gust": 18.0,
-    "gustDir": 336,
-    "gustDirLabel": "NNO",
-    "min": 11.0,
-    "temp": 13.0,
-    "lum": 65.0,
-    "stale": false
-   },
-   "period": 600,
-   "silence": 960,
-   "generatedAt": "2026-12-28T14:39:24Z",
-   "checkedAt": null
-  },
-  {
-   "key": "wm-73091265",
-   "id": 73091265,
-   "name": "Isthme",
-   "provider": "wm",
-   "code": "73091265",
-   "altitude": null,
-   "lat": 47.550833,
-   "lon": -3.134722,
-   "current": {
-    "t": "2026-12-28T14:37:00Z",
-    "dir": 278,
-    "dirLabel": "O",
-    "avg": 20.4,
-    "gust": 24.1,
-    "gustDir": null,
-    "min": null,
-    "temp": null,
-    "lum": null,
-    "stale": false
-   },
-   "period": 240,
-   "silence": 600,
-   "generatedAt": "2026-12-28T14:39:56Z",
-   "checkedAt": null
-  },
-  {
-   "key": "wm-73091277",
-   "id": 73091277,
-   "name": "Semaphore d'Etel",
-   "provider": "wm",
-   "code": "73091277",
-   "altitude": null,
-   "lat": 47.646112,
-   "lon": -3.214433,
-   "current": {
-    "t": "2026-12-28T14:36:00Z",
-    "dir": 281,
-    "dirLabel": "O",
-    "avg": 20.4,
-    "gust": 24.1,
-    "gustDir": null,
-    "min": null,
-    "temp": null,
-    "lum": null,
-    "stale": false
-   },
-   "period": 240,
-   "silence": 780,
-   "generatedAt": "2026-12-28T14:39:56Z",
-   "checkedAt": null
-  },
   {
    "key": "wg-2667",
    "id": 2667,
@@ -90,48 +11,22 @@
    "lat": 36.02441,
    "lon": -5.613491,
    "current": {
-    "t": "2026-12-28T14:41:00Z",
-    "dir": 86,
-    "dirLabel": "E",
-    "avg": 22.6,
-    "gust": 28.9,
+    "t": "2026-12-28T15:01:00Z",
+    "dir": 114,
+    "dirLabel": "ESE",
+    "avg": 24.1,
+    "gust": 33.9,
     "gustDir": null,
-    "min": 13.0,
-    "temp": 17,
-    "pressure": 1026.3,
+    "min": 9.6,
+    "temp": 16.9,
+    "pressure": 1026.2,
     "lum": null,
     "stale": false
    },
    "period": 60,
-   "silence": 240,
-   "generatedAt": "2026-12-28T14:41:54Z",
+   "silence": 180,
+   "generatedAt": "2026-12-28T15:02:14Z",
    "checkedAt": null
-  },
-  {
-   "key": "kw-6a84ad4f865d8d8278583ca6",
-   "id": 1310907781,
-   "name": "Balneario Tarifa",
-   "provider": "kw",
-   "code": "6a84ad4f865d8d8278583ca6",
-   "altitude": null,
-   "lat": 36.006900536253404,
-   "lon": -5.608240069848412,
-   "current": {
-    "t": "2026-09-19T04:22:00Z",
-    "dir": 76,
-    "dirLabel": "ENE",
-    "avg": 36.7,
-    "gust": 49.8,
-    "gustDir": null,
-    "min": 22.2,
-    "temp": 23.7,
-    "lum": null,
-    "stale": false
-   },
-   "period": 240,
-   "silence": null,
-   "generatedAt": "2026-09-19T04:23:38Z",
-   "checkedAt": "2026-12-27T12:38:57Z"
   },
   {
    "key": "kw-6a84ab7d865d8d8278581963",
@@ -143,21 +38,21 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-28T14:40:00Z",
-    "dir": 138,
-    "dirLabel": "SE",
-    "avg": 26.9,
-    "gust": 35.2,
+    "t": "2026-12-28T14:59:00Z",
+    "dir": 72,
+    "dirLabel": "ENE",
+    "avg": 28.3,
+    "gust": 40.0,
     "gustDir": null,
-    "min": 17.2,
-    "temp": 17,
+    "min": 20.4,
+    "temp": 16.9,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 330,
-   "generatedAt": "2026-12-28T14:40:40Z",
-   "checkedAt": "2026-12-28T14:41:06Z"
+   "generatedAt": "2026-12-28T14:59:56Z",
+   "checkedAt": null
   },
   {
    "key": "wg-12491",
@@ -184,7 +79,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-26T16:29:28Z",
-   "checkedAt": "2026-12-28T14:39:25Z"
+   "checkedAt": "2026-12-28T14:53:14Z"
   },
   {
    "key": "wg-269",
@@ -196,21 +91,21 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2026-12-28T14:38:00Z",
-    "dir": 90,
+    "t": "2026-12-28T14:58:00Z",
+    "dir": 91,
     "dirLabel": "E",
-    "avg": 9.7,
-    "gust": 18.7,
+    "avg": 11.1,
+    "gust": 25.5,
     "gustDir": null,
-    "min": 3.6,
-    "temp": 17,
+    "min": 3.9,
+    "temp": 17.1,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 600,
    "silence": 1590,
-   "generatedAt": "2026-12-28T14:39:27Z",
+   "generatedAt": "2026-12-28T14:59:27Z",
    "checkedAt": null
   },
   {
@@ -238,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2026-12-28T14:39:47Z"
+   "checkedAt": "2026-12-28T14:53:11Z"
   },
   {
    "key": "wg-4181",

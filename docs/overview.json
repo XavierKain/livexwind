@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-28T18:24:49Z",
+ "publishedAt": "2026-12-28T18:45:10Z",
  "spots": [
   {
    "key": "wg-2667",
@@ -11,21 +11,21 @@
    "lat": 36.02441,
    "lon": -5.613491,
    "current": {
-    "t": "2026-12-28T18:23:00Z",
-    "dir": 146,
-    "dirLabel": "SE",
+    "t": "2026-12-28T18:43:00Z",
+    "dir": 79,
+    "dirLabel": "E",
     "avg": 13.0,
-    "gust": 11.1,
+    "gust": 27.4,
     "gustDir": null,
-    "min": 1.5,
+    "min": 9.6,
     "temp": 15.3,
-    "pressure": 1027.5,
+    "pressure": 1027.6,
     "lum": null,
     "stale": false
    },
    "period": 60,
-   "silence": 240,
-   "generatedAt": "2026-12-28T18:23:30Z",
+   "silence": 330,
+   "generatedAt": "2026-12-28T18:43:31Z",
    "checkedAt": null
   },
   {
@@ -38,20 +38,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-28T18:23:00Z",
-    "dir": 146,
-    "dirLabel": "SE",
+    "t": "2026-12-28T18:43:00Z",
+    "dir": 79,
+    "dirLabel": "E",
     "avg": 17.2,
-    "gust": 15.7,
+    "gust": 32.0,
     "gustDir": null,
-    "min": 5.7,
+    "min": 13.9,
     "temp": 15.3,
     "lum": null,
     "stale": false
    },
    "period": 60,
-   "silence": 240,
-   "generatedAt": "2026-12-28T18:23:49Z",
+   "silence": 420,
+   "generatedAt": "2026-12-28T18:44:10Z",
    "checkedAt": null
   },
   {
@@ -64,22 +64,22 @@
    "lat": 36.014,
    "lon": -5.5988,
    "current": {
-    "t": "2026-12-28T17:00:00Z",
-    "dir": 81,
-    "dirLabel": "E",
-    "avg": 23.7,
-    "gust": 36.7,
+    "t": "2026-12-28T18:00:00Z",
+    "dir": 72,
+    "dirLabel": "ENE",
+    "avg": 27.0,
+    "gust": 38.9,
     "gustDir": null,
     "min": null,
-    "temp": 15.4,
+    "temp": 14.8,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 600,
    "silence": 1260,
-   "generatedAt": "2026-12-28T17:33:50Z",
-   "checkedAt": "2026-12-28T18:22:32Z"
+   "generatedAt": "2026-12-28T18:32:32Z",
+   "checkedAt": "2026-12-28T18:42:33Z"
   },
   {
    "key": "wg-269",
@@ -91,21 +91,21 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2026-12-28T18:18:00Z",
+    "t": "2026-12-28T18:38:00Z",
     "dir": 91,
     "dirLabel": "E",
-    "avg": 10.4,
-    "gust": 21.9,
+    "avg": 11.1,
+    "gust": 21.2,
     "gustDir": null,
-    "min": 4.7,
-    "temp": 15,
+    "min": 5.4,
+    "temp": 14.8,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 600,
    "silence": 960,
-   "generatedAt": "2026-12-28T18:19:48Z",
+   "generatedAt": "2026-12-28T18:39:48Z",
    "checkedAt": null
   },
   {
@@ -133,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2026-12-28T18:22:34Z"
+   "checkedAt": "2026-12-28T18:42:36Z"
   },
   {
    "key": "wg-4181",

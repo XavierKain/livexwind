@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-30T14:51:34Z",
+ "publishedAt": "2026-12-30T15:11:51Z",
  "spots": [
   {
    "key": "wg-2667",
@@ -11,21 +11,21 @@
    "lat": 36.02441,
    "lon": -5.613491,
    "current": {
-    "t": "2026-12-30T14:51:00Z",
-    "dir": 245,
+    "t": "2026-12-30T15:11:00Z",
+    "dir": 240,
     "dirLabel": "OSO",
     "avg": 17.6,
     "gust": 24.1,
     "gustDir": null,
-    "min": 11.1,
-    "temp": 17.3,
-    "pressure": 1024.6,
+    "min": 9.6,
+    "temp": 17.5,
+    "pressure": 1024.3,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 180,
-   "generatedAt": "2026-12-30T14:51:33Z",
+   "generatedAt": "2026-12-30T15:11:50Z",
    "checkedAt": null
   },
   {
@@ -38,20 +38,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2026-12-30T14:49:00Z",
-    "dir": 252,
+    "t": "2026-12-30T15:09:00Z",
+    "dir": 248,
     "dirLabel": "OSO",
     "avg": 21.9,
-    "gust": 30.6,
+    "gust": 24.1,
     "gustDir": null,
-    "min": 15.4,
-    "temp": 17.3,
+    "min": 12.2,
+    "temp": 17.5,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 240,
-   "generatedAt": "2026-12-30T14:49:58Z",
+   "generatedAt": "2026-12-30T15:09:58Z",
    "checkedAt": null
   },
   {
@@ -79,7 +79,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-30T14:38:14Z",
-   "checkedAt": "2026-12-30T14:48:01Z"
+   "checkedAt": "2026-12-30T15:08:01Z"
   },
   {
    "key": "wg-269",
@@ -91,21 +91,21 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2026-12-30T14:47:00Z",
+    "t": "2026-12-30T15:07:00Z",
     "dir": 90,
     "dirLabel": "E",
-    "avg": 16.5,
-    "gust": 19.4,
+    "avg": 12.9,
+    "gust": 18.0,
     "gustDir": null,
-    "min": 12.9,
-    "temp": 16,
+    "min": 9.7,
+    "temp": 16.3,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 480,
    "silence": 1050,
-   "generatedAt": "2026-12-30T14:47:59Z",
+   "generatedAt": "2026-12-30T15:08:06Z",
    "checkedAt": null
   },
   {
@@ -133,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2026-12-30T14:47:58Z"
+   "checkedAt": "2026-12-30T15:07:58Z"
   },
   {
    "key": "wg-4181",

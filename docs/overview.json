@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-30T04:41:23Z",
+ "publishedAt": "2026-12-30T05:01:30Z",
  "spots": [
   {
    "key": "wg-2667",
@@ -26,7 +26,7 @@
    "period": 420,
    "silence": 1050,
    "generatedAt": "2026-12-30T04:39:31Z",
-   "checkedAt": null
+   "checkedAt": "2026-12-30T04:59:31Z"
   },
   {
    "key": "kw-6a84ab7d865d8d8278581963",
@@ -52,7 +52,7 @@
    "period": 60,
    "silence": 180,
    "generatedAt": "2026-12-30T04:37:07Z",
-   "checkedAt": "2026-12-30T04:41:22Z"
+   "checkedAt": "2026-12-30T05:01:19Z"
   },
   {
    "key": "wg-12491",
@@ -79,7 +79,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-30T04:37:32Z",
-   "checkedAt": null
+   "checkedAt": "2026-12-30T04:57:34Z"
   },
   {
    "key": "wg-269",
@@ -91,21 +91,21 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2026-12-30T04:30:00Z",
+    "t": "2026-12-30T05:01:00Z",
     "dir": 88,
     "dirLabel": "E",
-    "avg": 0.0,
-    "gust": 0.0,
+    "avg": 0.7,
+    "gust": 3.9,
     "gustDir": null,
     "min": 0.0,
-    "temp": 9.6,
+    "temp": 9.8,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 540,
    "silence": 1050,
-   "generatedAt": "2026-12-30T04:31:29Z",
+   "generatedAt": "2026-12-30T05:01:30Z",
    "checkedAt": null
   },
   {
@@ -133,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2026-12-30T04:37:01Z"
+   "checkedAt": "2026-12-30T04:57:01Z"
   },
   {
    "key": "wg-4181",

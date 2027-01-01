@@ -1,5 +1,5 @@
 {
- "publishedAt": "2027-01-01T00:55:11Z",
+ "publishedAt": "2027-01-01T01:15:34Z",
  "spots": [
   {
    "key": "wg-2667",
@@ -11,21 +11,21 @@
    "lat": 36.02441,
    "lon": -5.613491,
    "current": {
-    "t": "2027-01-01T00:54:00Z",
-    "dir": 58,
-    "dirLabel": "ENE",
-    "avg": 8.0,
+    "t": "2027-01-01T01:13:00Z",
+    "dir": 79,
+    "dirLabel": "E",
+    "avg": 6.5,
     "gust": 8.0,
     "gustDir": null,
     "min": 0.0,
-    "temp": 7.8,
-    "pressure": 1027.8,
+    "temp": 8.3,
+    "pressure": 1027.5,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 240,
-   "generatedAt": "2027-01-01T00:54:47Z",
+   "generatedAt": "2027-01-01T01:14:01Z",
    "checkedAt": null
   },
   {
@@ -38,20 +38,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2027-01-01T00:54:00Z",
-    "dir": 58,
+    "t": "2027-01-01T01:15:00Z",
+    "dir": 63,
     "dirLabel": "ENE",
-    "avg": 12.2,
-    "gust": 12.6,
+    "avg": 8.9,
+    "gust": 7.8,
     "gustDir": null,
     "min": 4.3,
-    "temp": 7.8,
+    "temp": 8.3,
     "lum": null,
     "stale": false
    },
    "period": 120,
-   "silence": 420,
-   "generatedAt": "2027-01-01T00:55:11Z",
+   "silence": 510,
+   "generatedAt": "2027-01-01T01:15:33Z",
    "checkedAt": null
   },
   {
@@ -79,7 +79,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-31T19:33:14Z",
-   "checkedAt": "2027-01-01T00:53:20Z"
+   "checkedAt": "2027-01-01T01:13:20Z"
   },
   {
    "key": "wg-269",
@@ -91,7 +91,7 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2027-01-01T00:49:00Z",
+    "t": "2027-01-01T01:09:00Z",
     "dir": 289,
     "dirLabel": "ONO",
     "avg": 0.0,
@@ -105,7 +105,7 @@
    },
    "period": 600,
    "silence": 960,
-   "generatedAt": "2027-01-01T00:50:05Z",
+   "generatedAt": "2027-01-01T01:10:05Z",
    "checkedAt": null
   },
   {
@@ -133,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2027-01-01T00:53:27Z"
+   "checkedAt": "2027-01-01T01:13:27Z"
   },
   {
    "key": "wg-4181",

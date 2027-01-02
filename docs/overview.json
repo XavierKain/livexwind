@@ -1,5 +1,5 @@
 {
- "publishedAt": "2027-01-02T09:40:20Z",
+ "publishedAt": "2027-01-02T10:00:36Z",
  "spots": [
   {
    "key": "wg-2667",
@@ -11,22 +11,22 @@
    "lat": 36.02441,
    "lon": -5.613491,
    "current": {
-    "t": "2027-01-02T09:39:00Z",
-    "dir": 263,
-    "dirLabel": "O",
-    "avg": 20.9,
-    "gust": 27.4,
+    "t": "2027-01-02T09:59:00Z",
+    "dir": 248,
+    "dirLabel": "OSO",
+    "avg": 25.9,
+    "gust": 35.4,
     "gustDir": null,
-    "min": 14.4,
-    "temp": 13.6,
-    "pressure": 1028.7,
+    "min": 17.6,
+    "temp": 13.8,
+    "pressure": 1028.6,
     "lum": null,
     "stale": false
    },
    "period": 60,
-   "silence": 600,
-   "generatedAt": "2027-01-02T09:40:19Z",
-   "checkedAt": null
+   "silence": 420,
+   "generatedAt": "2027-01-02T09:59:50Z",
+   "checkedAt": "2027-01-02T10:00:35Z"
   },
   {
    "key": "kw-6a84ab7d865d8d8278581963",
@@ -38,20 +38,20 @@
    "lat": 36.00800511202453,
    "lon": -5.607393836546295,
    "current": {
-    "t": "2027-01-02T09:38:00Z",
-    "dir": 261,
-    "dirLabel": "O",
-    "avg": 25.2,
-    "gust": 35.2,
+    "t": "2027-01-02T09:58:00Z",
+    "dir": 258,
+    "dirLabel": "OSO",
+    "avg": 30.2,
+    "gust": 36.7,
     "gustDir": null,
-    "min": 18.7,
-    "temp": 13.6,
+    "min": 21.9,
+    "temp": 13.8,
     "lum": null,
     "stale": false
    },
    "period": 60,
    "silence": 510,
-   "generatedAt": "2027-01-02T09:39:09Z",
+   "generatedAt": "2027-01-02T09:59:11Z",
    "checkedAt": null
   },
   {
@@ -79,7 +79,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2027-01-02T02:32:11Z",
-   "checkedAt": "2027-01-02T09:32:16Z"
+   "checkedAt": "2027-01-02T09:52:16Z"
   },
   {
    "key": "wg-269",
@@ -91,21 +91,21 @@
    "lat": 36.066792,
    "lon": -5.684362,
    "current": {
-    "t": "2027-01-02T09:31:00Z",
+    "t": "2027-01-02T09:51:00Z",
     "dir": 290,
     "dirLabel": "ONO",
-    "avg": 5.0,
-    "gust": 8.6,
+    "avg": 4.3,
+    "gust": 14.7,
     "gustDir": null,
     "min": 0.0,
-    "temp": 11.8,
+    "temp": 12.2,
     "pressure": null,
     "lum": null,
     "stale": false
    },
    "period": 600,
    "silence": 960,
-   "generatedAt": "2027-01-02T09:31:25Z",
+   "generatedAt": "2027-01-02T09:51:25Z",
    "checkedAt": null
   },
   {
@@ -133,7 +133,7 @@
    "period": 600,
    "silence": 1260,
    "generatedAt": "2026-12-27T11:34:10Z",
-   "checkedAt": "2027-01-02T09:32:10Z"
+   "checkedAt": "2027-01-02T09:52:10Z"
   },
   {
    "key": "wg-4181",
